@@ -9,6 +9,8 @@
 /// - `visage.face.get.response` and `visage.face.set.response` carry the same state back to the asker, the usual
 ///   OVOS way, for a caller that waits for an answer (a control panel page).
 /// - `visage.face.picker` opens the picker page on this display, as the menu bar item's Face picker… does.
+/// - `visage.face.expression` with `name` (`blink`, `surprised`, `sleepy`) and optional `seconds` shows that expression
+///   for a moment, then the face goes back; nothing is saved.
 library;
 
 import 'dart:async';
@@ -24,6 +26,10 @@ const faceSetMessage = 'visage.face.set';
 const faceGetMessage = 'visage.face.get';
 const faceStateMessage = 'visage.face.state';
 const facePickerMessage = 'visage.face.picker';
+const faceExpressionMessage = 'visage.face.expression';
+
+/// The longest an expression asked for over the bus is held.
+const maxExpression = Duration(seconds: 30);
 
 typedef FacePersist = Future<void> Function(FaceSpec spec);
 
@@ -42,6 +48,7 @@ class FaceRemote {
       answer(message);
     });
     bus.on(facePickerMessage, (_) => openPicker());
+    bus.on(faceExpressionMessage, _onExpression);
     unawaited(bus.whenConnected.then((_) => announce()));
   }
 
@@ -61,6 +68,16 @@ class FaceRemote {
       return;
     }
     apply(_spec.merge(data));
+  }
+
+  void _onExpression(Json message) {
+    final data = message['data'];
+    final name = data is Map ? data['name'] : null;
+    final seconds = data is Map ? data['seconds'] : null;
+    final length = seconds is num && seconds > 0 ? Duration(milliseconds: (seconds * 1000).round()) : null;
+    final held = length != null && length > maxExpression ? maxExpression : length;
+    if (name is String && controller.express(name, length: held)) return log?.call('face: $name');
+    reportFault('$faceExpressionMessage without a known name', FormatException('$message'));
   }
 
   /// Shows [next], remembers it for the next start, and tells the bus.
@@ -95,6 +112,7 @@ class FaceRemote {
       'backdrop': backdrops.keys.toList(),
       'colours': facePalettes.keys.toList(),
       'preset': facePresets.keys.toList(),
+      'expression': FaceController.expressions,
     },
   };
 }

@@ -23,6 +23,9 @@ const _blinkFor = Duration(milliseconds: 150);
 const _widenFor = Duration(milliseconds: 600);
 const _closedEye = 0.08;
 const _thinkingEye = 0.62;
+const _sleepyEye = 0.35;
+const _surprisedFor = Duration(seconds: 1);
+const _sleepyFor = Duration(seconds: 2);
 const _wideEye = 1.18;
 
 /// Drives a [Face] from outside: the attention overlay and the SYSTEM_Face page call these.
@@ -47,6 +50,7 @@ class FaceController extends ChangeNotifier {
   bool _sleeping = false;
   bool _blinking = false;
   bool _wide = false;
+  bool _drowsy = false;
   List<dynamic>? _visemes;
   final _flashes = <Timer>{};
   Duration _anchor = Duration.zero;
@@ -55,6 +59,10 @@ class FaceController extends ChangeNotifier {
   bool get sleeping => _sleeping;
   bool get blinking => _blinking;
   bool get wide => _wide;
+  bool get drowsy => _drowsy;
+
+  /// The expressions [express] shows: a skill asks for them over the bus (face_remote.dart).
+  static const expressions = ['blink', 'surprised', 'sleepy'];
 
   void setMode(FaceMode mode) {
     _mode = mode;
@@ -77,6 +85,22 @@ class FaceController extends ChangeNotifier {
 
   void blink() => _flash((v) => _blinking = v, _blinkFor);
 
+  /// Shows a named expression for [length], or its own length when null, then goes back; false for a name it does
+  /// not know.
+  bool express(String name, {Duration? length}) {
+    switch (name) {
+      case 'blink':
+        _flash((v) => _blinking = v, length ?? _blinkFor);
+      case 'surprised':
+        _flash((v) => _wide = v, length ?? _surprisedFor);
+      case 'sleepy':
+        _flash((v) => _drowsy = v, length ?? _sleepyFor);
+      default:
+        return false;
+    }
+    return true;
+  }
+
   int targetCode(Duration now) {
     final visemes = _visemes;
     if (_mode != FaceMode.speaking || visemes == null) return restCode;
@@ -85,6 +109,7 @@ class FaceController extends ChangeNotifier {
 
   double get targetEyeOpen {
     if (_blinking || _sleeping) return _closedEye;
+    if (_drowsy) return _sleepyEye;
     return _mode == FaceMode.thinking ? _thinkingEye : 1;
   }
 
