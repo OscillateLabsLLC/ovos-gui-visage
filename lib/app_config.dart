@@ -1,6 +1,6 @@
-/// Everything ~/.config/ovos-gui-visage/config.json and the environment decide at startup: the window mode, the
-/// face, captions, the language of typed commands and the GUI protocol. Pure; the desktop reads and writes the file in
-/// window/window_shell_io.dart.
+/// Everything ~/.config/ovos-gui-visage/config.json and the environment decide at startup (on the web, the page's query
+/// instead): the window mode, the face, captions, the language of typed commands and the GUI protocol. Pure; the desktop
+/// reads and writes the file in window/window_shell_io.dart.
 library;
 
 import 'face/face_spec.dart';
@@ -66,10 +66,24 @@ class AppConfig {
   final bool tapToTalk;
 }
 
-/// The web build has no config file or environment; the page address may name the language and turn tap-to-talk off
-/// (`?lang=da-DK&tapToTalk=0`), as it names the bus (protocol/endpoints_web.dart).
-AppConfig appConfigFromQuery(Map<String, String> query) =>
-    AppConfig.from(null, {'VISAGE_LANG': ?query['lang'], 'VISAGE_TAP_TO_TALK': ?query['tapToTalk']});
+/// The query parameters the web build reads, and the environment variable each one stands for.
+const queryKeys = {
+  'face': 'VISAGE_FACE',
+  'captions': 'VISAGE_CAPTIONS',
+  'lang': 'VISAGE_LANG',
+  'motion': 'VISAGE_MOTION',
+  'protocol': 'VISAGE_PROTOCOL',
+  'gui1Url': 'VISAGE_GUI1_URL',
+  'tapToTalk': 'VISAGE_TAP_TO_TALK',
+};
+
+/// The web build has no config file or environment; the page address names the config file's keys instead
+/// (`?face=mark1&captions=on&lang=da-DK&motion=cut&tapToTalk=0`), as it names the bus (protocol/endpoints_web.dart).
+/// They are read like the environment, and nothing is written back.
+AppConfig appConfigFromQuery(Map<String, String> query) => AppConfig.from(null, {
+  for (final entry in queryKeys.entries)
+    if (query[entry.key] != null) entry.value: query[entry.key]!,
+});
 
 MotionSetting _motion(Object? value) {
   try {
