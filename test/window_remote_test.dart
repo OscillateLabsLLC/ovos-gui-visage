@@ -49,6 +49,15 @@ void main() {
     });
   });
 
+  test('get and set are also answered to the asker, the usual OVOS way', () {
+    bus.send(windowGetMessage, null, {'source': 'panel'});
+    bus.send(windowSetMessage, {'peek': false}, {'source': 'panel'});
+    expect([for (final a in bus.answers) a[0]], ['visage.window.get.response', 'visage.window.set.response']);
+    expect((bus.answers[0][1] as Map)['peek'], isTrue);
+    expect((bus.answers[1][1] as Map)['peek'], isFalse);
+    expect(bus.answers[1][2], {'destination': 'panel'});
+  });
+
   test('set peek off expands the window, saves and announces once', () {
     bus.send(windowSetMessage, {'peek': false});
     expect(peek.enabled, isFalse);

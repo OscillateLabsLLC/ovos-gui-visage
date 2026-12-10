@@ -9,6 +9,8 @@
 /// - `visage.window.get` asks for the state.
 /// - `visage.window.state` answers both and announces every change: `mode`, `corner`, `peek`, `peekSize`,
 ///   `expanded`, `visible`.
+/// - `visage.window.get.response` and `visage.window.set.response` carry the same state back to the asker, the usual
+///   OVOS way.
 library;
 
 import 'dart:async';
@@ -42,8 +44,14 @@ class WindowEffects {
 class WindowRemote extends ChangeNotifier {
   WindowRemote(this.bus, this.peek, {required WindowConfig initial, required this.persist, required this.effects, this.log})
     : _config = initial {
-    bus.on(windowSetMessage, _onSet);
-    bus.on(windowGetMessage, (_) => announce());
+    bus.on(windowSetMessage, (message) {
+      _onSet(message);
+      answer(message);
+    });
+    bus.on(windowGetMessage, (message) {
+      announce();
+      answer(message);
+    });
     peek.addListener(announce);
     unawaited(bus.whenConnected.then((_) => announce()));
   }
@@ -157,6 +165,9 @@ class WindowRemote extends ChangeNotifier {
       unawaited(effect.catchError((Object err, StackTrace stack) => reportFault(what, err, stack)));
 
   void announce() => bus.emit(windowStateMessage, state());
+
+  /// The state back to whoever sent [message], on `<type>.response`.
+  void answer(Json message) => bus.emitWithContext('${message['type']}.response', state(), answerContext(message));
 
   Json state() => {
     'mode': _config.mode.name,

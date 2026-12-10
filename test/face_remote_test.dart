@@ -81,6 +81,17 @@ void main() {
     expect(colours['mouth'], '#FFFFFF');
   });
 
+  test('get and set are also answered to the asker, the usual OVOS way', () {
+    bus.send(faceGetMessage, null, {'source': 'panel', 'destination': 'visage', 'session': 'x'});
+    bus.send(faceSetMessage, {'preset': 'mark1'}, {'source': 'panel'});
+    expect([for (final a in bus.answers) a[0]], ['visage.face.get.response', 'visage.face.set.response']);
+    expect((bus.answers[0][1] as Map)['preset'], 'visage');
+    expect(bus.answers[0][2], {'destination': 'panel', 'session': 'x'});
+    expect((bus.answers[1][1] as Map)['preset'], 'mark1');
+    expect(bus.answers[1][2], {'destination': 'panel'});
+    expect(bus.types, [faceStateMessage, faceStateMessage]);
+  });
+
   test('a payload that is not an object is reported and ignored', () async {
     final faults = await collectFaults(() async => bus.handlers[faceSetMessage]!({'type': faceSetMessage, 'data': 'mark1'}));
     expect(faults, hasLength(1));

@@ -93,3 +93,13 @@ class CoreBus {
     log?.call('messagebus connection closed');
   }
 }
+
+/// The context of an answer to [message], as ovos-bus-client's `Message.response` makes it: the asker's context, with
+/// `destination` its `source`. The answering client adds its own `source` (CoreBus.emitWithContext).
+Json answerContext(Json message) {
+  final context = Map<String, dynamic>.from((message['context'] as Map?) ?? const {});
+  final asker = context.remove('source');
+  context.remove('destination');
+  if (asker != null) context['destination'] = asker;
+  return context;
+}
