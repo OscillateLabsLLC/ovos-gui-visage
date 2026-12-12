@@ -2,7 +2,7 @@ name: Release
 
 # Builds the macOS app signed with the Developer ID certificate, notarises and staples it, attaches the zip and
 # its sha256 to the GitHub release, then points the Homebrew cask at it. Alongside, it pushes the sidecar image to
-# ghcr.io for amd64 and arm64 and attaches the Linux .deb packages for both (linux_deb.yml). docs/PACKAGING.md has the flow and the one-time setup. release-please publishes the
+# ghcr.io for amd64 and arm64 and attaches the Linux .deb packages for both (linux_deb.yml) and the web build's tarball. docs/PACKAGING.md has the flow and the one-time setup. release-please publishes the
 # release with RELEASE_PLEASE_TOKEN (a PAT); a release made with GITHUB_TOKEN would not trigger this workflow.
 
 on:
@@ -164,6 +164,42 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: FLUTTER_VERSION=${{ env.FLUTTER_VERSION }}
+
+  # The web build as a tarball, for hosts other than the sidecar. web/index.html has a relative base href, so it
+  # works below any path; it registers no service worker, so it never takes over the host's scope.
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.TAG }}
+      - name: Check the version matches the tag
+        run: |
+          version="$(sed -n 's/^version: *\([^+[:space:]]*\).*$/\1/p' pubspec.yaml)"
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::pubspec.yaml has version $version but the tag is $TAG"
+            exit 1
+          fi
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --pwa-strategy=none
+      - name: Tar the build and record its checksum
+        run: |
+          tarball="ovos-gui-visage-${TAG#v}-web.tar.gz"
+          mkdir -p build/release
+          tar -czf "build/release/$tarball" -C build/web .
+          (cd build/release && sha256sum "$tarball" | tee "$tarball.sha256")
+      - name: Upload the tarball and checksum to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: build/release
+        run: |
+          gh release upload "$TAG" --clobber --repo "$GITHUB_REPOSITORY" \
+            "ovos-gui-visage-${TAG#v}-web.tar.gz" "ovos-gui-visage-${TAG#v}-web.tar.gz.sha256"
 
   # The .deb packages for amd64 and arm64, built, linted and install-tested by linux_deb.yml. Like the container job,
   # they do not wait for the macOS job.
