@@ -4,16 +4,16 @@ import 'attention.dart';
 import 'face/face.dart';
 import 'face/face_badge.dart';
 import 'face/face_theme.dart';
+import 'tap_to_talk.dart' show talkLabel;
 import 'theme.dart';
 import 'widgets/circle.dart' show motionReduced;
 import 'widgets/dot_collapse.dart';
 
+export 'tap_to_talk.dart' show talkLabel;
+
 const _badgeHeight = 104.0;
 const _badgeGap = 7.0;
 const _fade = Duration(milliseconds: 400);
-
-/// What a screen reader calls the face while a tap on it asks OVOS to listen.
-const talkLabel = 'Talk';
 
 /// The face stays opaque while it collapses (DotCollapse), and the dot fades in the time left of the fade.
 final _afterCollapse = Interval(dotCollapse.inMilliseconds / _fade.inMilliseconds, 1);

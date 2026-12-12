@@ -122,8 +122,12 @@ class CommandButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton.filledTonal(
     tooltip: commandHint,
     onPressed: onPressed,
-    iconSize: 30,
-    style: IconButton.styleFrom(backgroundColor: VisageColors.accentSoft, foregroundColor: VisageColors.fg),
+    iconSize: homeButtonIconSize,
+    style: homeButtonStyle,
     icon: const Icon(Icons.keyboard_outlined),
   );
 }
+
+/// The look the homescreen's corner buttons share: the keyboard here and the mic (talk_button.dart).
+const homeButtonIconSize = 30.0;
+final homeButtonStyle = IconButton.styleFrom(backgroundColor: VisageColors.accentSoft, foregroundColor: VisageColors.fg);

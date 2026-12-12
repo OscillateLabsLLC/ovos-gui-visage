@@ -248,6 +248,7 @@ apply:
 | Long press | try-on mode | try-on mode | | try-on mode |
 | Right-click, two-finger tap, Menu key | opens the menu | opens the menu | expands, then opens the menu | opens the menu |
 | Keyboard button on the homescreen | opens the command box | | | opens the command box |
+| Mic button on the homescreen, bottom left | asks OVOS to listen (`mycroft.mic.listen`) | the same | | the same |
 | Escape | closes the menu or command box | the same | | the same, else leaves kiosk |
 | Click or tap the notification count on the homescreen | opens the stored notification list | the same | | the same |
 | In the notification list: arrow keys, Enter or Space, Escape | move between its buttons, press one, close the list (before Escape does anything else) | the same | | the same |
@@ -265,6 +266,12 @@ round takes it (the badge's disc, or a circle as tall as the full face). The scr
 homescreen's corner controls keep their taps. Nothing listens while the face is hidden over a page or while the stored
 notification list is open under the full face. A collapsed peek badge still expands. It is on by default; `"tapToTalk":
 false`, `VISAGE_TAP_TO_TALK=0` or `?tapToTalk=0` in the web build's address turns it off.
+
+The resting homescreen shows no face until OVOS attends, so it has a mic button in the bottom left corner, the
+keyboard button's twin in size and colour (`lib/widgets/talk_button.dart`). A tap sends the same `mycroft.mic.listen`.
+It shows wherever the keyboard button could (the homescreen, or the SYSTEM_face page), and also in float and desktop
+mode, which have no keyboard button. A content page has no mic button, because its attention badge takes the tap.
+The command box hides it while open. Turning tap-to-talk off removes it.
 
 A press anywhere on a page also sends `system.gui.user.interaction`, as the Qt delegate did. The menu is the one
 `lib/window/status_menu.dart` builds for the macOS menu bar item and the Linux tray, drawn a third time in Visage's

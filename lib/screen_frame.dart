@@ -1,6 +1,6 @@
 /// The 480 x 800 frame the screen scales into the window: the page with its pager, the attention face, captions, the
-/// status row (offline, outcome, volume, notifications), the command box and its homescreen button, and try-on mode on top
-/// (it owns the gestures while active).
+/// status row (offline, outcome, volume, notifications), the command box, the homescreen's keyboard and mic buttons, and
+/// try-on mode on top (it owns the gestures while active).
 library;
 
 import 'package:flutter/material.dart';
@@ -32,10 +32,12 @@ import 'widgets/notification_popups.dart';
 import 'widgets/notification_stack.dart';
 import 'widgets/offline_pill.dart';
 import 'widgets/outcome_pill.dart';
+import 'widgets/talk_button.dart';
 import 'widgets/volume_indicator.dart';
 
 const _pagePadding = 32.0;
 const _sidePadding = 24.0;
+const _cornerInset = 20.0;
 
 /// What the frame needs from the screen; one object so the screen's build stays a line.
 class FrameParts {
@@ -96,7 +98,7 @@ class FrameParts {
   final ScreenInput input;
   final void Function(bool active) onTryOn;
 
-  /// What a tap on the face does; null when tap-to-talk is turned off.
+  /// What a tap on the face or the homescreen's mic button does; null when tap-to-talk is turned off.
   final VoidCallback? listen;
 }
 
@@ -167,15 +169,32 @@ class ScreenFrame extends StatelessWidget {
     ],
   );
 
+  /// The open command box, or the homescreen's buttons in its bottom corners: the keyboard at the right, the mic at the
+  /// left. A content page has neither; its badge face takes the tap to talk.
   List<Widget> _commandParts() {
     final commands = parts.commands;
     if (commands.isOpen) {
       return [Positioned(left: 16, right: 16, bottom: 20, child: CommandBox(controller: commands))];
     }
+    if (!_onHome()) return const [];
+    return [
+      if (parts.typeOnHome)
+        Positioned(
+          right: _cornerInset,
+          bottom: _cornerInset,
+          child: CommandButton(onPressed: commands.open),
+        ),
+      if (parts.listen case final listen?)
+        Positioned(
+          left: _cornerInset,
+          bottom: _cornerInset,
+          child: TalkButton(onPressed: listen),
+        ),
+    ];
+  }
+
+  bool _onHome() {
     final target = parts.state.current();
-    final home =
-        showsResting(parts.state, parts.protocol) || (target != null && !isContentPage(target, parts.state.idleNamespace));
-    if (!parts.typeOnHome || !home) return const [];
-    return [Positioned(right: 20, bottom: 20, child: CommandButton(onPressed: commands.open))];
+    return showsResting(parts.state, parts.protocol) || (target != null && !isContentPage(target, parts.state.idleNamespace));
   }
 }

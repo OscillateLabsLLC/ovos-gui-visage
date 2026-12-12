@@ -62,7 +62,7 @@ class AppConfig {
   /// `cut` makes every move a cut, for slow hardware.
   final MotionSetting motion;
 
-  /// A tap on the face or the attention badge asks OVOS to listen (tap_to_talk.dart).
+  /// A tap on the face, the attention badge or the homescreen's mic button asks OVOS to listen (tap_to_talk.dart).
   final bool tapToTalk;
 }
 
