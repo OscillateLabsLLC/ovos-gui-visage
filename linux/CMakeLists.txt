@@ -74,6 +74,12 @@ set_target_properties(${BINARY_NAME}
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# Workaround: tray_manager 0.5.3 calls app_indicator_new, which libayatana-appindicator on Ubuntu 26.04 marks
+# deprecated, and -Werror turns that into a build failure. Remove once tray_manager is upgraded (0.7.0 drops libayatana).
+if(TARGET tray_manager_plugin)
+  target_compile_options(tray_manager_plugin PRIVATE -Wno-error=deprecated-declarations)
+endif()
+
 
 # === Installation ===
 # By default, "installing" just makes a relocatable bundle in the build
