@@ -106,4 +106,33 @@ void main() {
     expect(config.gui1Url, isNull);
     expect(faults, hasLength(1));
   });
+
+  test('the web build reads the same settings from the page query, by the config file\'s names', () {
+    final config = appConfigFromQuery(const {
+      'face': 'mark1',
+      'captions': 'on',
+      'lang': 'da-DK',
+      'motion': 'cut',
+      'protocol': 'legacy',
+      'bus': 'ws://127.0.0.1:8181',
+    });
+    expect(config.face.presetName, 'mark1');
+    expect(config.captions, isTrue);
+    expect(config.lang, 'da-DK');
+    expect(config.motion, MotionSetting.cut);
+    expect(config.protocol, WireProtocol.legacy);
+    expect(appConfigFromQuery(const {}).face, FaceSpec.visage);
+    expect(appConfigFromQuery(const {}).captions, isFalse);
+    expect(
+      appConfigFromQuery(const {'face': 'dot+bars+large'}).face,
+      const FaceSpec(eyes: 'dot', mouth: 'bars', mouthSize: 'large'),
+    );
+  });
+
+  test('a query value that will not parse is reported like a bad environment value', () async {
+    late AppConfig config;
+    final faults = await collectFaults(() async => config = appConfigFromQuery(const {'motion': 'slow'}));
+    expect(config.motion, MotionSetting.full);
+    expect(faults.single.context.toString(), contains('config: motion'));
+  });
 }

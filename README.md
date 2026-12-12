@@ -235,7 +235,7 @@ badge. The collapsed peek badge never shows captions.
 
 Captions are off by default: on a content page the strip draws over the bottom of the page. To turn them on, set
 `"captions": true` in the config file, or `VISAGE_CAPTIONS=1`. The environment wins over the file. The web build
-has no config file, so captions stay off there.
+has no config file; there it is `?captions=on` on the page's address (see [Web build and sidecar](#web-build-and-sidecar)).
 
 ## Outcome
 
@@ -555,6 +555,12 @@ docker compose -f sidecar/compose.yaml up -d --build  # or build the image from 
 
 Each release publishes the image for amd64 and arm64, tagged with the version (for example `1.1.0`, `1.1`, `1`) and
 `latest`. Set `VISAGE_TAG` to pin a version with compose.
+
+The web build has no config file. It reads the same settings from the page's query parameters, by the config file's
+names: `face`, `captions`, `lang`, `motion`, `protocol`, `gui1Url` and `tapToTalk`, as in
+`/?face=mark1&captions=on&lang=da-DK&motion=cut`. A value that will not parse is reported and left at its default,
+as in the file. Nothing is written back: a face chosen over the bus lasts until the page is loaded again, so a page
+that embeds the build and wants it kept passes it in the query next time.
 
 ### Host the web build yourself
 
