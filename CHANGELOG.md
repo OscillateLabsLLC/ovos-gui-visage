@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.6.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.5.0...v2.6.0) (2026-12-12)
+
+
+### Features
+
+* a mic button on the resting homescreen starts listening ([240ac82](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/240ac82270b0ce72c0f80202d12ee0aa771c1c2c))
+* device clock and dates in the configured language ([77a5c80](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/77a5c806ab0ffc06ece0f49f8e31a0b65cdfc140))
+* device clock and dates in the configured language ([22a9af9](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/22a9af912182ec5e722e98fa598f4d2068d6bd17))
+* **release:** attach the web build to releases ([bb58491](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/bb584915817e5a0ee7012d5be323b2fd4d2f7a8e))
+* **release:** attach the web build to releases ([ae54884](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/ae54884db5748ad3e89fd23616f2ce3cc4cd7250)), closes [#50](https://github.com/OscillateLabsLLC/ovos-gui-visage/issues/50)
+* tap the face to talk ([b9dcf71](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/b9dcf7166455ac65e07ec7a7ca490edc781047e2))
+* tap the face to talk (mycroft.mic.listen) ([3bc2481](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/3bc2481726e0d12bea77187399756d1d0ea4dd2a)), closes [#51](https://github.com/OscillateLabsLLC/ovos-gui-visage/issues/51)
+
+
+### Bug Fixes
+
+* **ci:** keep tray_manager's appindicator deprecation from failing the Linux build ([fc0926d](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/fc0926d29ffeed86fdf83aa5548c33e825b62a1c))
+* **ci:** keep tray_manager's appindicator deprecation from failing the Linux build ([2d2276b](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/2d2276b405c2ec2367b26eb163b828b728ff1599))
+* remove the logo badge above the resting clock ([c6e7f4b](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/c6e7f4bf1c1ff17d8c20e71dff5a92ef562937df))
+* remove the unused logo badge above the fallback clock ([f10d014](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/f10d014041deceedd01f593dcd3dd208329355c7))
+
 ## [2.5.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.4.0...v2.5.0) (2026-10-27)
 
 
