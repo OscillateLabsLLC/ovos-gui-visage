@@ -149,8 +149,10 @@ used in its place. Whatever changes the face while running writes it back to thi
 - **The bus.** `visage.face.set` with any of `preset`, `eyes`, `mouth`, `mouthSize`, `backdrop`,
   `colours`; `visage.face.get`; `visage.face.state` as the answer to both and after every change,
   with the names available for each part under `available`; `visage.face.picker` opens the page.
-  `visage.face.expression` with `name` (`blink`, `surprised`) and optional `seconds` (up to 30) shows an
+  `visage.face.expression` with `name` (`blink`, `surprised`, `sleepy`) and optional `seconds` (up to 30) shows an
   expression for a moment and goes back; it is not saved, and `available.expression` names them.
+  `sleepy` lowers the upper lid (`FaceFrame.eyeLid`) and eases it down; the bottom edge stays put. The LED eyes
+  (`ring`, `pixel`) turn off their top pixels; every other style is cut from the top by the composed theme.
   Client-only messages: nothing in OVOS sends them. `lib/face/face_remote.dart`.
 - **Try-on mode** on the face itself (`lib/face/try_on.dart`): long-press to enter, swipe across
   the eyes or the mouth to cycle, swipe the mouth up or down for size, tap when done. The mouth

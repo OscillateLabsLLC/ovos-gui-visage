@@ -39,6 +39,7 @@ class FaceFrame {
     required this.elapsed,
     this.compact = false,
     this.palette = FacePalette.visage,
+    this.eyeLid = 0,
   });
 
   final FaceMode mode;
@@ -54,6 +55,9 @@ class FaceFrame {
 
   /// 1 fully open, towards 0 closed (blink, sleeping) or narrowed (thinking).
   final double eyeOpen;
+
+  /// 0 no lid, towards 1 the upper lid closed over the eye from the top while the bottom edge stays put (sleepy).
+  final double eyeLid;
 
   /// 1 normal, above 1 widened (the listen-start flash).
   final double eyeScale;
@@ -73,6 +77,7 @@ class FaceFrame {
     elapsed: elapsed,
     compact: compact,
     palette: palette,
+    eyeLid: eyeLid,
   );
 }
 
@@ -116,6 +121,10 @@ class FaceLayout {
 abstract class EyeStyle {
   void paint(Canvas canvas, FaceLayout layout, FaceFrame frame);
 }
+
+/// An eye style that draws [FaceFrame.eyeLid] itself (an LED eye turns off its top pixels); any other style is cut
+/// from the top by the composed theme.
+abstract interface class DrawsEyeLid {}
 
 /// A mouth look that works in any [MouthSlot].
 abstract class MouthStyle {

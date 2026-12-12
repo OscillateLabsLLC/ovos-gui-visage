@@ -143,6 +143,9 @@ void main() {
   test('expression shows on the face for a moment, and changes nothing else', () {
     bus.send(faceExpressionMessage, {'name': 'surprised'});
     expect(controller.wide, isTrue);
+    bus.send(faceExpressionMessage, {'name': 'sleepy', 'seconds': 3});
+    expect(controller.drowsy, isTrue);
+    expect(controller.targetEyeLid, greaterThan(0.4));
     bus.send(faceExpressionMessage, {'name': 'blink'});
     expect(controller.blinking, isTrue);
     expect(bus.types, isEmpty);
@@ -187,6 +190,14 @@ void main() {
 
   test('state names the expressions', () {
     bus.send(faceGetMessage);
-    expect((bus.data(0)!['available'] as Map)['expression'], ['blink', 'surprised']);
+    expect((bus.data(0)!['available'] as Map)['expression'], ['blink', 'surprised', 'sleepy']);
+  });
+
+  test('sleepy lowers the upper lid and leaves the eye open; it goes back by itself', () async {
+    bus.send(faceExpressionMessage, {'name': 'sleepy', 'seconds': 0.05});
+    expect(controller.targetEyeLid, greaterThan(0.4));
+    expect(controller.targetEyeOpen, 1);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    expect(controller.targetEyeLid, 0);
   });
 }
