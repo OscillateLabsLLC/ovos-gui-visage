@@ -9,7 +9,7 @@
 /// - `visage.face.get.response` and `visage.face.set.response` carry the same state back to the asker, the usual
 ///   OVOS way, for a caller that waits for an answer (a control panel page).
 /// - `visage.face.picker` opens the picker page on this display, as the menu bar item's Face picker… does.
-/// - `visage.face.expression` with `name` (`blink`, `surprised`, `sleepy`) and optional `seconds` shows that expression
+/// - `visage.face.expression` with `name` (`blink`, `surprised`) and optional `seconds` shows that expression
 ///   for a moment, then the face goes back; nothing is saved.
 library;
 

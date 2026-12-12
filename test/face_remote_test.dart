@@ -143,9 +143,6 @@ void main() {
   test('expression shows on the face for a moment, and changes nothing else', () {
     bus.send(faceExpressionMessage, {'name': 'surprised'});
     expect(controller.wide, isTrue);
-    bus.send(faceExpressionMessage, {'name': 'sleepy', 'seconds': 3});
-    expect(controller.drowsy, isTrue);
-    expect(controller.targetEyeOpen, lessThan(0.5));
     bus.send(faceExpressionMessage, {'name': 'blink'});
     expect(controller.blinking, isTrue);
     expect(bus.types, isEmpty);
@@ -190,6 +187,6 @@ void main() {
 
   test('state names the expressions', () {
     bus.send(faceGetMessage);
-    expect((bus.data(0)!['available'] as Map)['expression'], ['blink', 'surprised', 'sleepy']);
+    expect((bus.data(0)!['available'] as Map)['expression'], ['blink', 'surprised']);
   });
 }

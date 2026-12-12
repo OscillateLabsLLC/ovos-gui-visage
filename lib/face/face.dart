@@ -23,13 +23,11 @@ const _blinkFor = Duration(milliseconds: 150);
 const _widenFor = Duration(milliseconds: 600);
 const _closedEye = 0.08;
 const _thinkingEye = 0.62;
-const _sleepyEye = 0.35;
 const _surprisedFor = Duration(seconds: 1);
-const _sleepyFor = Duration(seconds: 2);
 const _wideEye = 1.18;
 
 /// The eye flags a blink, a widen or an expression raises for a moment.
-enum _Flag { blinking, wide, drowsy }
+enum _Flag { blinking, wide }
 
 /// Drives a [Face] from outside: the attention overlay and the SYSTEM_Face page call these.
 class FaceController extends ChangeNotifier {
@@ -53,7 +51,6 @@ class FaceController extends ChangeNotifier {
   bool _sleeping = false;
   bool _blinking = false;
   bool _wide = false;
-  bool _drowsy = false;
   List<dynamic>? _visemes;
   final _flashes = <_Flag, Timer>{};
   Duration _anchor = Duration.zero;
@@ -62,10 +59,9 @@ class FaceController extends ChangeNotifier {
   bool get sleeping => _sleeping;
   bool get blinking => _blinking;
   bool get wide => _wide;
-  bool get drowsy => _drowsy;
 
   /// The expressions [express] shows: a skill asks for them over the bus (face_remote.dart).
-  static const expressions = ['blink', 'surprised', 'sleepy'];
+  static const expressions = ['blink', 'surprised'];
 
   void setMode(FaceMode mode) {
     _mode = mode;
@@ -96,8 +92,6 @@ class FaceController extends ChangeNotifier {
         _flash(_Flag.blinking, length ?? _blinkFor);
       case 'surprised':
         _flash(_Flag.wide, length ?? _surprisedFor);
-      case 'sleepy':
-        _flash(_Flag.drowsy, length ?? _sleepyFor);
       default:
         return false;
     }
@@ -112,7 +106,6 @@ class FaceController extends ChangeNotifier {
 
   double get targetEyeOpen {
     if (_blinking || _sleeping) return _closedEye;
-    if (_drowsy) return _sleepyEye;
     return _mode == FaceMode.thinking ? _thinkingEye : 1;
   }
 
@@ -134,7 +127,6 @@ class FaceController extends ChangeNotifier {
   void _set(_Flag flag, bool on) => switch (flag) {
     _Flag.blinking => _blinking = on,
     _Flag.wide => _wide = on,
-    _Flag.drowsy => _drowsy = on,
   };
 
   @override
