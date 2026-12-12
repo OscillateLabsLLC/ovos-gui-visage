@@ -171,6 +171,23 @@ void main() {
     expect(controller.wide, isFalse);
   });
 
+  test('an earlier, shorter request no longer ends a newer one early', () async {
+    bus.send(faceExpressionMessage, {'name': 'surprised', 'seconds': 0.05});
+    bus.send(faceExpressionMessage, {'name': 'surprised', 'seconds': 0.3});
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    expect(controller.wide, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(controller.wide, isFalse);
+  });
+
+  test('the newest request on a flag replaces the one before: surprised for 10 s, then a listen start', () async {
+    bus.send(faceExpressionMessage, {'name': 'surprised', 'seconds': 10});
+    controller.widen();
+    expect(controller.wide, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    expect(controller.wide, isFalse);
+  });
+
   test('state names the expressions', () {
     bus.send(faceGetMessage);
     expect((bus.data(0)!['available'] as Map)['expression'], ['blink', 'surprised', 'sleepy']);

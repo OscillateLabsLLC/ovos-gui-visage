@@ -28,6 +28,9 @@ const _surprisedFor = Duration(seconds: 1);
 const _sleepyFor = Duration(seconds: 2);
 const _wideEye = 1.18;
 
+/// The eye flags a blink, a widen or an expression raises for a moment.
+enum _Flag { blinking, wide, drowsy }
+
 /// Drives a [Face] from outside: the attention overlay and the SYSTEM_Face page call these.
 class FaceController extends ChangeNotifier {
   // ignore: prefer_initializing_formals, the public name is `theme` and the field backs its setter
@@ -52,7 +55,7 @@ class FaceController extends ChangeNotifier {
   bool _wide = false;
   bool _drowsy = false;
   List<dynamic>? _visemes;
-  final _flashes = <Timer>{};
+  final _flashes = <_Flag, Timer>{};
   Duration _anchor = Duration.zero;
 
   FaceMode get mode => _mode;
@@ -81,20 +84,20 @@ class FaceController extends ChangeNotifier {
     _anchor = at ?? clock.elapsed;
   }
 
-  void widen() => _flash((v) => _wide = v, _widenFor);
+  void widen() => _flash(_Flag.wide, _widenFor);
 
-  void blink() => _flash((v) => _blinking = v, _blinkFor);
+  void blink() => _flash(_Flag.blinking, _blinkFor);
 
   /// Shows a named expression for [length], or its own length when null, then goes back; false for a name it does
   /// not know.
   bool express(String name, {Duration? length}) {
     switch (name) {
       case 'blink':
-        _flash((v) => _blinking = v, length ?? _blinkFor);
+        _flash(_Flag.blinking, length ?? _blinkFor);
       case 'surprised':
-        _flash((v) => _wide = v, length ?? _surprisedFor);
+        _flash(_Flag.wide, length ?? _surprisedFor);
       case 'sleepy':
-        _flash((v) => _drowsy = v, length ?? _sleepyFor);
+        _flash(_Flag.drowsy, length ?? _sleepyFor);
       default:
         return false;
     }
@@ -115,22 +118,28 @@ class FaceController extends ChangeNotifier {
 
   double get targetEyeScale => _wide ? _wideEye : 1;
 
-  /// A blink or widen still running is cancelled by [dispose], so it never notifies a disposed controller.
-  void _flash(void Function(bool) set, Duration length) {
-    set(true);
+  /// Raises [flag] for [length]. The newest request on a flag replaces the one before it, so an earlier, shorter one
+  /// never ends it early; a timer still running is cancelled by [dispose], so it never notifies a disposed controller.
+  void _flash(_Flag flag, Duration length) {
+    _flashes.remove(flag)?.cancel();
+    _set(flag, true);
     notifyListeners();
-    late final Timer timer;
-    timer = Timer(length, () {
-      _flashes.remove(timer);
-      set(false);
+    _flashes[flag] = Timer(length, () {
+      _flashes.remove(flag);
+      _set(flag, false);
       notifyListeners();
     });
-    _flashes.add(timer);
   }
+
+  void _set(_Flag flag, bool on) => switch (flag) {
+    _Flag.blinking => _blinking = on,
+    _Flag.wide => _wide = on,
+    _Flag.drowsy => _drowsy = on,
+  };
 
   @override
   void dispose() {
-    for (final timer in _flashes) {
+    for (final timer in _flashes.values) {
       timer.cancel();
     }
     _flashes.clear();
