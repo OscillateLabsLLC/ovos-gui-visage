@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.1](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.8.0...v2.8.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ocp:** read live-stream position as milliseconds ([b277443](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/b2774432be944ee35b84a133d7dfeda9f8a99623))
+
 ## [2.8.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.7.0...v2.8.0) (2026-12-12)
 
 
