@@ -74,6 +74,14 @@ void main() {
     expect(progressAt(models[3], 1500).elapsed, '0:21');
   });
 
+  test('live stream with no duration: a position in ms is kept (#52)', () {
+    const stream = {'uri': 'https://x/live', 'title': 'Radio', 'status': 'Playing', 'duration': 0};
+    final unknownLength = trackModel({...stream, 'position': 5114, 'length': 0});
+    expect(unknownLength.positionMs, 5114);
+    expect(progressAt(unknownLength).elapsed, '0:05');
+    expect(trackModel({...stream, 'position': 14000, 'length': 43284}).positionMs, 14000, reason: 'overshoots the buffer');
+  });
+
   test('no declared duration: mpv\'s steady length becomes the total once it has held, through a pause', () {
     // The yt-dlp path: the media entry carries no length, so OCP sends duration 0, while mpv reports the real total.
     const stream = {'uri': 'https://www.youtube.com/watch?v=x', 'title': 'Big Buck Bunny', 'duration': 0, 'status': 'Playing'};
