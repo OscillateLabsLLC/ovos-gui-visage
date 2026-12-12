@@ -24,9 +24,11 @@ const idlePage = 'idle';
 /// the full face.
 bool isContentPage(Target? target, String idleNamespace) {
   if (target == null || target.page.isEmpty) return false;
-  if (canonicalTemplate(target.page) == faceTemplate) return false;
+  if (isFacePage(target)) return false;
   return !(target.namespace == idleNamespace && target.page == idlePage);
 }
+
+bool isFacePage(Target? target) => target != null && canonicalTemplate(target.page) == faceTemplate;
 
 class Attention extends ChangeNotifier {
   Attention(this.face);

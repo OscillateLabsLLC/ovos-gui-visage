@@ -297,5 +297,6 @@ class _ScreenState extends State<Screen> {
     typeOnHome: mode == WindowMode.window || mode == WindowMode.kiosk,
     input: input,
     onTryOn: _onTryOn,
+    listen: widget.config.tapToTalk ? input.listen : null,
   );
 }

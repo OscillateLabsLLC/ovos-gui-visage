@@ -10,6 +10,7 @@ import 'pages/inner_pager.dart';
 import 'protocol/core_bus.dart';
 import 'protocol/utterance.dart';
 import 'state/gui_state.dart';
+import 'tap_to_talk.dart';
 import 'widgets/command_box.dart';
 import 'widgets/notification_list.dart';
 import 'window/peek.dart';
@@ -99,6 +100,9 @@ class ScreenInput {
 
   /// A press on the page (`touchPage`).
   void interact() => touchPage(state, requestFocus, sendGui);
+
+  /// A tap on the face (tap_to_talk.dart).
+  void listen() => askToListen(bus);
 
   void dispose() {
     menu.dispose();

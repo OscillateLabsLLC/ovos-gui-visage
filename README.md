@@ -309,6 +309,13 @@ You can use the screen with a mouse or a touch screen, as you could with the Qt 
   and **Dismiss**.
 - **Volume**: use **Volume** in the menu, or the volume keys where the system gives them to the app (see
   [Volume](#volume)).
+- **Talk**: tap the face to make OVOS listen, as you would press a push-to-talk button. This helps on a phone or
+  a tablet that has no button and no wake word. Only the face itself takes the tap: the full face, the small round
+  face at the bottom of a page, or the face page. Taps on pages and their controls do what they did before. Visage
+  sends `mycroft.mic.listen`, and `ovos-dinkum-listener` opens the microphone. Tap-to-talk is on by default. To turn
+  it off, set `"tapToTalk": false` in the config file or `VISAGE_TAP_TO_TALK=0`, or add `?tapToTalk=0` to the
+  address of the web build. The environment wins over the file. On a collapsed peek badge, a tap still opens the
+  window.
 
 ## Volume
 
