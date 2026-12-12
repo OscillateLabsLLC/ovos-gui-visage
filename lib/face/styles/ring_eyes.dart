@@ -3,6 +3,7 @@ library;
 
 import 'dart:ui';
 
+import '../composed_theme.dart';
 import '../face_theme.dart';
 import '../mark1_theme.dart';
 
@@ -10,7 +11,7 @@ const _trackIdle = Color(0x0DFFFFFF);
 
 /// A 12-pixel NeoPixel ring; the slot is the ring plus one LED radius (faceplate units 13.5 + 1.6). In the compact
 /// badge the LEDs are larger and lit in the bright matrix colour, since the ring's dim grey does not read at 96 px.
-class RingEyes implements EyeStyle {
+class RingEyes implements EyeStyle, DrawsEyeLid {
   const RingEyes();
 
   static const _full = (ring: 13.5 / 15.1, led: 1.6 / 15.1);
@@ -22,11 +23,11 @@ class RingEyes implements EyeStyle {
     final lit = frame.compact ? frame.palette.matrix : frame.palette.led;
     final ratios = frame.compact ? _compact : _full;
     for (final slot in layout.eyes) {
-      _paintRing(canvas, slot, depth, lit, ratios);
+      _paintRing(canvas, slot, depth, lit, ratios, lidLine(slot, frame.eyeLid));
     }
   }
 
-  void _paintRing(Canvas canvas, EyeSlot slot, int depth, Color lit, ({double ring, double led}) ratios) {
+  void _paintRing(Canvas canvas, EyeSlot slot, int depth, Color lit, ({double ring, double led}) ratios, double lid) {
     final radius = slot.radius * ratios.ring;
     final led = slot.radius * ratios.led;
     final anyLit = depth < narrowDepthMax;
@@ -42,7 +43,7 @@ class RingEyes implements EyeStyle {
     final off = Paint()..color = HardwareColours.unlit;
     for (var slotIndex = 0; slotIndex < ringSize; slotIndex++) {
       final at = ringPixel(slot.centre, radius, slotIndex);
-      if (pixelLit(slotIndex, depth)) {
+      if (pixelLit(slotIndex, depth) && at.dy >= lid) {
         canvas.drawCircle(at, led, glow);
         canvas.drawCircle(at, led, on);
       } else {
@@ -54,7 +55,7 @@ class RingEyes implements EyeStyle {
 
 /// An 8 x 8 matrix eye: a lit disc with a dark pupil. A blink rolls rows off from the top and bottom, thinking
 /// shifts the pupil up and sideways under a squint, listening brightens the glow.
-class PixelEyes implements EyeStyle {
+class PixelEyes implements EyeStyle, DrawsEyeLid {
   const PixelEyes();
 
   static const _cells = 8;
@@ -78,7 +79,7 @@ class PixelEyes implements EyeStyle {
           final dx = col - 3.5, dy = row - 3.5;
           final inDisc = dx * dx + dy * dy <= 3.9 * 3.9;
           final pupil = (col == 3 + pupilDx || col == 4 + pupilDx) && (row == 3 + pupilDy || row == 4 + pupilDy);
-          final lit = inDisc && !pupil && dy.abs() < 4 * open;
+          final lit = inDisc && !pupil && dy.abs() < 4 * open && row >= (frame.eyeLid * _cells).round();
           final at = slot.centre + Offset(dx * pitch, dy * pitch);
           if (lit) canvas.drawCircle(at, led, glow);
           canvas.drawCircle(at, led, Paint()..color = lit ? frame.palette.matrix : HardwareColours.unlit);

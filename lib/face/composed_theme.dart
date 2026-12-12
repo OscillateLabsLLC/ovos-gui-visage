@@ -62,10 +62,39 @@ class _ComposedEyes implements EyesPainter {
     theme.backdrop.paint(canvas, frame);
     final pulse = theme.mouthStyle is NoMouth && frame.mode == FaceMode.speaking;
     if (pulse) canvas.saveLayer(null, Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.6 + 0.4 * opening(frame)));
-    theme.eyeStyle.paint(canvas, theme.layoutFor(frame), frame);
+    final layout = theme.layoutFor(frame);
+    final lidded = frame.eyeLid > _noLid && theme.eyeStyle is! DrawsEyeLid;
+    if (lidded) {
+      canvas.save();
+      canvas.clipPath(belowLids(layout, frame.eyeLid));
+    }
+    theme.eyeStyle.paint(canvas, layout, frame);
+    if (lidded) canvas.restore();
     if (pulse) canvas.restore();
   }
 }
+
+const _noLid = 0.01;
+
+/// Everywhere but one band across both eyes, down to the lid line: [lid] of the way down the slots, from their top
+/// edge. The band is wider and taller than the slots and spans the gap between them, so a glow, a widened eye or a
+/// style that draws one eye across both slots is cut as well.
+Path belowLids(FaceLayout layout, double lid) {
+  final eyes = layout.eyes;
+  final band = Rect.fromLTRB(
+    eyes.map((e) => e.centre.dx - 2 * e.radius).reduce(math.min),
+    eyes.map((e) => e.centre.dy - 2 * e.radius).reduce(math.min),
+    eyes.map((e) => e.centre.dx + 2 * e.radius).reduce(math.max),
+    eyes.map((e) => lidLine(e, lid)).reduce(math.min),
+  );
+  return Path()
+    ..fillType = PathFillType.evenOdd
+    ..addRect(const Rect.fromLTWH(-1e4, -1e4, 2e4, 2e4))
+    ..addRect(band);
+}
+
+/// The y of the lid's edge over [slot]: its top at 0, its bottom at 1.
+double lidLine(EyeSlot slot, double lid) => slot.centre.dy - slot.radius + 2 * slot.radius * lid.clamp(0.0, 1.0);
 
 class _ComposedMouth implements MouthPainter {
   const _ComposedMouth(this.theme);

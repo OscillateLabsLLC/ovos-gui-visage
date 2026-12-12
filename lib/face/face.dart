@@ -23,7 +23,14 @@ const _blinkFor = Duration(milliseconds: 150);
 const _widenFor = Duration(milliseconds: 600);
 const _closedEye = 0.08;
 const _thinkingEye = 0.62;
+const _surprisedFor = Duration(seconds: 1);
 const _wideEye = 1.18;
+const _sleepyLid = 0.55;
+const _sleepyFor = Duration(seconds: 3);
+const _lidEaseMs = 260.0;
+
+/// The eye flags a blink, a widen or an expression raises for a moment.
+enum _Flag { blinking, wide, drowsy }
 
 /// Drives a [Face] from outside: the attention overlay and the SYSTEM_Face page call these.
 class FaceController extends ChangeNotifier {
@@ -47,14 +54,19 @@ class FaceController extends ChangeNotifier {
   bool _sleeping = false;
   bool _blinking = false;
   bool _wide = false;
+  bool _drowsy = false;
   List<dynamic>? _visemes;
-  final _flashes = <Timer>{};
+  final _flashes = <_Flag, Timer>{};
   Duration _anchor = Duration.zero;
 
   FaceMode get mode => _mode;
   bool get sleeping => _sleeping;
   bool get blinking => _blinking;
   bool get wide => _wide;
+  bool get drowsy => _drowsy;
+
+  /// The expressions [express] shows: a skill asks for them over the bus (face_remote.dart).
+  static const expressions = ['blink', 'surprised', 'sleepy'];
 
   void setMode(FaceMode mode) {
     _mode = mode;
@@ -73,15 +85,34 @@ class FaceController extends ChangeNotifier {
     _anchor = at ?? clock.elapsed;
   }
 
-  void widen() => _flash((v) => _wide = v, _widenFor);
+  void widen() => _flash(_Flag.wide, _widenFor);
 
-  void blink() => _flash((v) => _blinking = v, _blinkFor);
+  void blink() => _flash(_Flag.blinking, _blinkFor);
+
+  /// Shows a named expression for [length], or its own length when null, then goes back; false for a name it does
+  /// not know.
+  bool express(String name, {Duration? length}) {
+    switch (name) {
+      case 'blink':
+        _flash(_Flag.blinking, length ?? _blinkFor);
+      case 'surprised':
+        _flash(_Flag.wide, length ?? _surprisedFor);
+      case 'sleepy':
+        _flash(_Flag.drowsy, length ?? _sleepyFor);
+      default:
+        return false;
+    }
+    return true;
+  }
 
   int targetCode(Duration now) {
     final visemes = _visemes;
     if (_mode != FaceMode.speaking || visemes == null) return restCode;
     return visemeAt(visemes, (now - _anchor).inMicroseconds / 1e6) ?? restCode;
   }
+
+  /// The upper lid while sleepy, drawn from the top (FaceFrame.eyeLid); the eye's own opening is left alone.
+  double get targetEyeLid => _drowsy ? _sleepyLid : 0;
 
   double get targetEyeOpen {
     if (_blinking || _sleeping) return _closedEye;
@@ -90,22 +121,28 @@ class FaceController extends ChangeNotifier {
 
   double get targetEyeScale => _wide ? _wideEye : 1;
 
-  /// A blink or widen still running is cancelled by [dispose], so it never notifies a disposed controller.
-  void _flash(void Function(bool) set, Duration length) {
-    set(true);
+  /// Raises [flag] for [length]. The newest request on a flag replaces the one before it, so an earlier, shorter one
+  /// never ends it early; a timer still running is cancelled by [dispose], so it never notifies a disposed controller.
+  void _flash(_Flag flag, Duration length) {
+    _flashes.remove(flag)?.cancel();
+    _set(flag, true);
     notifyListeners();
-    late final Timer timer;
-    timer = Timer(length, () {
-      _flashes.remove(timer);
-      set(false);
+    _flashes[flag] = Timer(length, () {
+      _flashes.remove(flag);
+      _set(flag, false);
       notifyListeners();
     });
-    _flashes.add(timer);
   }
+
+  void _set(_Flag flag, bool on) => switch (flag) {
+    _Flag.blinking => _blinking = on,
+    _Flag.wide => _wide = on,
+    _Flag.drowsy => _drowsy = on,
+  };
 
   @override
   void dispose() {
-    for (final timer in _flashes) {
+    for (final timer in _flashes.values) {
       timer.cancel();
     }
     _flashes.clear();
@@ -131,6 +168,7 @@ class _FaceState extends State<Face> with SingleTickerProviderStateMixin {
   int _viseme = restCode;
   double _eyeOpen = 1;
   double _eyeScale = 1;
+  double _eyeLid = 0;
   Duration _now = Duration.zero;
   Duration _last = Duration.zero;
   Duration _nextBlink = Duration.zero;
@@ -199,6 +237,7 @@ class _FaceState extends State<Face> with SingleTickerProviderStateMixin {
       _lips = lerpPoints(_lips, shapes[_viseme] ?? shapes[restCode]!, k);
       _eyeOpen += (c.targetEyeOpen - _eyeOpen) * kEye;
       _eyeScale += (c.targetEyeScale - _eyeScale) * kEye;
+      _eyeLid += (c.targetEyeLid - _eyeLid) * _ease(dt, _lidEaseMs);
     });
   }
 
@@ -212,6 +251,7 @@ class _FaceState extends State<Face> with SingleTickerProviderStateMixin {
     mode: widget.controller.mode,
     eyeOpen: _eyeOpen,
     eyeScale: _eyeScale,
+    eyeLid: _eyeLid,
     lips: _lips,
     viseme: _viseme,
     elapsed: _now.inMicroseconds / 1e6,
@@ -229,6 +269,7 @@ class _FaceState extends State<Face> with SingleTickerProviderStateMixin {
       mode: c.mode,
       eyeOpen: c.targetEyeOpen,
       eyeScale: 1,
+      eyeLid: c.targetEyeLid,
       lips: shapes[viseme] ?? shapes[restCode]!,
       viseme: viseme,
       elapsed: 0,

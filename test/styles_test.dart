@@ -25,6 +25,18 @@ void main() {
               elapsed: 0.37,
               compact: compact,
             ),
+    for (final compact in [false, true])
+      for (final eyeLid in [0.3, 0.55, 1.0])
+        FaceFrame(
+          mode: FaceMode.rest,
+          eyeOpen: 1,
+          eyeScale: 1,
+          lips: composedMouthShapes[restCode]!,
+          viseme: restCode,
+          elapsed: 0.37,
+          compact: compact,
+          eyeLid: eyeLid,
+        ),
   ];
 
   for (final backdrop in backdrops.keys) {
