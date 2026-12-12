@@ -4,6 +4,7 @@ import 'package:ovos_gui_visage/window/window_config.dart';
 import 'package:ovos_gui_visage/window/window_remote.dart';
 
 import 'faults.dart';
+import 'recorded_answers.dart';
 import 'manual_timers.dart';
 import 'recording_bus.dart';
 
@@ -47,6 +48,15 @@ void main() {
       'expanded': false,
       'visible': true,
     });
+  });
+
+  test('get and set are also answered to the asker, the usual OVOS way', () {
+    bus.send(windowGetMessage, null, {'source': 'panel'});
+    bus.send(windowSetMessage, {'peek': false}, {'source': 'panel'});
+    expect([for (final a in bus.answers) a[0]], ['visage.window.get.response', 'visage.window.set.response']);
+    expect((bus.answers[0][1] as Map)['peek'], isTrue);
+    expect((bus.answers[1][1] as Map)['peek'], isFalse);
+    expect(bus.answers[1][2], {'destination': 'panel'});
   });
 
   test('set peek off expands the window, saves and announces once', () {
@@ -229,5 +239,10 @@ void main() {
       expect(moves, isEmpty);
       expect(bus.data(0)!['mode'], 'float');
     });
+  });
+
+  test('the answers match the ones recorded from a live bus', () {
+    remote = make(const WindowConfig());
+    expectRecordedAnswers(bus, recordedAnswers('window_answers'));
   });
 }

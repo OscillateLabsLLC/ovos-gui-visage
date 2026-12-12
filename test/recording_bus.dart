@@ -17,6 +17,16 @@ class RecordingBus extends CoreBus {
   /// The extra context of each [emitWithContext] call, in order.
   final List<Json> contexts = [];
 
+  /// Answers to an asker ([respond]), as [type, data, context]; kept apart from [emitted] so the announcements read
+  /// the same whether or not a message was also answered. Any other emit, `.response` in its name or not, is in [emitted].
+  final List<List<Object?>> answers = [];
+
+  @override
+  bool respond(Json message, Json data) {
+    answers.add(['${message['type']}.response', data, answerContext(message)]);
+    return true;
+  }
+
   @override
   bool emit(String type, [Json? data]) {
     emitted.add([type, data]);
@@ -29,5 +39,5 @@ class RecordingBus extends CoreBus {
     return emit(type, data);
   }
 
-  void send(String type, [Json? data]) => handlers[type]!({'type': type, 'data': data ?? {}});
+  void send(String type, [Json? data, Json? context]) => handlers[type]!({'type': type, 'data': data ?? {}, 'context': ?context});
 }

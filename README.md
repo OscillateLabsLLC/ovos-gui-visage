@@ -220,7 +220,8 @@ It changes while running, three ways, and every change is written back to the co
   `window` and `float` modes; the desktop widget sits beneath every window and gets no input.
 - **Over the bus.** `visage.face.set` with any of `preset`, `eyes`, `mouth`, `mouthSize`,
   `backdrop` and `colours` (a name or a token object) changes those parts; `visage.face.get` asks; `visage.face.state` answers both and
-  announces every change, with the names available for each part. `visage.face.picker` opens the
+  announces every change, with the names available for each part. Each `get` and `set` is also answered on
+  `visage.face.get.response` or `visage.face.set.response`, to the asker, the usual OVOS way. `visage.face.picker` opens the
   picker page on the display's own machine. A voice skill that maps "give
   yourself oval eyes" to that message is all a voice interface needs; nothing in OVOS changes.
 
@@ -471,7 +472,8 @@ mode on or off and writes it to the config file; with `expanded` (true or false)
 closes the window once and does not change the config. A one-off open stays open until the next
 listen, think or speak cycle ends. `visage.window.get` asks for the state, and
 `visage.window.state` answers both and announces every change, with `mode`, `corner`, `peek`,
-`peekSize`, `expanded` and `visible`. `visible` (true or false) hides or shows the window for this
+`peekSize`, `expanded` and `visible` (and, to the asker, on `visage.window.get.response` or
+`visage.window.set.response`). `visible` (true or false) hides or shows the window for this
 run only. `mode` (`float`, `desktop` or `kiosk`) moves a widget above or beneath other windows,
 or fills the screen, and writes it to the config file. Every mode can go into `kiosk` and come
 back out. Apart from that, an ordinary `window` cannot become a widget while it runs, and a widget

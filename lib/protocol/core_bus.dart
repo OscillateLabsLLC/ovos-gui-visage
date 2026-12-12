@@ -45,6 +45,9 @@ class CoreBus {
 
   bool emit(String type, [Json? data]) => emitWithContext(type, data ?? {}, const {});
 
+  /// Answers [message] on `<type>.response` with [data], back to its asker (answerContext), the usual OVOS way.
+  bool respond(Json message, Json data) => emitWithContext('${message['type']}.response', data, answerContext(message));
+
   /// [context] goes beside this app's `source`, as a forwarding service adds its own keys (gui_link.dart).
   bool emitWithContext(String type, Json data, Json context) {
     final channel = _channel;
@@ -92,4 +95,14 @@ class CoreBus {
     }
     log?.call('messagebus connection closed');
   }
+}
+
+/// The context of an answer to [message], as ovos-bus-client's `Message.response` makes it: the asker's context, with
+/// `destination` its `source`. The answering client adds its own `source` (CoreBus.emitWithContext).
+Json answerContext(Json message) {
+  final context = Map<String, dynamic>.from((message['context'] as Map?) ?? const {});
+  final asker = context.remove('source');
+  context.remove('destination');
+  if (asker != null) context['destination'] = asker;
+  return context;
 }

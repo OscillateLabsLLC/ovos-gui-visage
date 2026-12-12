@@ -6,6 +6,8 @@
 /// - `visage.face.get` asks for the state.
 /// - `visage.face.state` is the answer to both and to every change: the spec, its preset name if it has one, and the
 ///   names available for each part.
+/// - `visage.face.get.response` and `visage.face.set.response` carry the same state back to the asker, the usual
+///   OVOS way, for a caller that waits for an answer (a control panel page).
 /// - `visage.face.picker` opens the picker page on this display, as the menu bar item's Face picker… does.
 library;
 
@@ -31,8 +33,14 @@ typedef FacePicker = Future<void> Function();
 class FaceRemote {
   FaceRemote(this.bus, this.controller, {required FaceSpec initial, required this.persist, this.picker, this.log})
     : _spec = initial {
-    bus.on(faceSetMessage, _onSet);
-    bus.on(faceGetMessage, (_) => announce());
+    bus.on(faceSetMessage, (message) {
+      _onSet(message);
+      answer(message);
+    });
+    bus.on(faceGetMessage, (message) {
+      announce();
+      answer(message);
+    });
     bus.on(facePickerMessage, (_) => openPicker());
     unawaited(bus.whenConnected.then((_) => announce()));
   }
@@ -73,6 +81,9 @@ class FaceRemote {
   }
 
   void announce() => bus.emit(faceStateMessage, state());
+
+  /// The state back to whoever sent [message], on `<type>.response`.
+  void answer(Json message) => bus.respond(message, state());
 
   Json state() => {
     ..._spec.toJson(),

@@ -8,6 +8,7 @@ import 'package:ovos_gui_visage/face/styles/line_mouths.dart';
 import 'package:ovos_gui_visage/face/styles/shape_eyes.dart';
 
 import 'faults.dart';
+import 'recorded_answers.dart';
 import 'recording_bus.dart';
 
 void main() {
@@ -81,6 +82,17 @@ void main() {
     expect(colours['mouth'], '#FFFFFF');
   });
 
+  test('get and set are also answered to the asker, the usual OVOS way', () {
+    bus.send(faceGetMessage, null, {'source': 'panel', 'destination': 'visage', 'session': 'x'});
+    bus.send(faceSetMessage, {'preset': 'mark1'}, {'source': 'panel'});
+    expect([for (final a in bus.answers) a[0]], ['visage.face.get.response', 'visage.face.set.response']);
+    expect((bus.answers[0][1] as Map)['preset'], 'visage');
+    expect(bus.answers[0][2], {'destination': 'panel', 'session': 'x'});
+    expect((bus.answers[1][1] as Map)['preset'], 'mark1');
+    expect(bus.answers[1][2], {'destination': 'panel'});
+    expect(bus.types, [faceStateMessage, faceStateMessage]);
+  });
+
   test('a payload that is not an object is reported and ignored', () async {
     final faults = await collectFaults(() async => bus.handlers[faceSetMessage]!({'type': faceSetMessage, 'data': 'mark1'}));
     expect(faults, hasLength(1));
@@ -122,5 +134,9 @@ void main() {
     });
     expect([for (final f in faults) f.exception.runtimeType], [StateError, StateError]);
     expect('${faults.last.exception}', contains('no'));
+  });
+
+  test('the answers match the ones recorded from a live bus', () {
+    expectRecordedAnswers(bus, recordedAnswers('face_answers'));
   });
 }
