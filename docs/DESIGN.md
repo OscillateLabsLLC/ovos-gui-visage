@@ -9,7 +9,7 @@ Read it before you add a page, a widget or an animation.
 - Use a black background. Show content as big circular chips, stacked vertically and centred.
 - Use circles, rings and plain stacked text. Do not use cards, nested panels, accent borders or edge stripes.
 - Use gradients, glows and motion as polish.
-- On the resting screen, stack the weather above the clock. Show a small logo badge only when nothing else is available.
+- On the resting screen, stack the weather above the clock. With nothing else available, show the clock alone.
   On GUI-1 the display owns the resting screen, not a skill
   ([gui-1.md 6.9 Idle / resting display ownership](https://github.com/OpenVoiceOS/architecture/blob/b6c1583/gui-1.md#69-idle--resting-display-ownership)),
   and fills it from the kept ambient data

@@ -5,6 +5,8 @@ import 'package:ovos_gui_visage/pages/fallback_page.dart';
 import 'package:ovos_gui_visage/pages/page.dart';
 import 'package:ovos_gui_visage/pages/router.dart';
 import 'package:ovos_gui_visage/state/gui_state.dart';
+import 'package:ovos_gui_visage/widgets/circle.dart';
+import 'package:ovos_gui_visage/widgets/home_chips.dart';
 import 'package:ovos_gui_visage/widgets/notification_list.dart';
 
 import 'recording_bus.dart';
@@ -62,6 +64,12 @@ void main() {
   testWidgets('the blank page shows a clock', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Material(child: BlankPage())));
     expect(find.textContaining(':'), findsOneWidget);
+  });
+
+  testWidgets('the blank page shows only the clock, with no badge above it', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Material(child: BlankPage())));
+    expect(find.byType(Circle), findsOneWidget);
+    expect(find.descendant(of: find.byType(ClockChip), matching: find.byType(Circle)), findsOneWidget);
   });
 
   test('blank page clock and date lines', () {
