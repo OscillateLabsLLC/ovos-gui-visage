@@ -546,10 +546,25 @@ docker compose -f sidecar/compose.yaml up -d --build  # or build the image from 
 Each release publishes the image for amd64 and arm64, tagged with the version (for example `1.1.0`, `1.1`, `1`) and
 `latest`. Set `VISAGE_TAG` to pin a version with compose.
 
+### Host the web build yourself
+
+Each release also attaches the web build as `ovos-gui-visage-<version>-web.tar.gz`, with a `.sha256` beside it.
+Unpack it into any directory of a static web server. The base href is relative, so the app works at `/` or below a
+path such as `/visage/`. It registers no service worker, so the host keeps control of its own scope.
+
+```bash
+sha256sum -c ovos-gui-visage-<version>-web.tar.gz.sha256
+mkdir -p /srv/www/visage && tar -xzf ovos-gui-visage-<version>-web.tar.gz -C /srv/www/visage
+```
+
+The app finds everything relative to its own page. To show skill images, serve the OVOS GUI cache
+(`~/.cache/ovos_gui`) at `res/` and the host's files at `res-abs/`, next to `index.html`. Without the sidecar's
+websocket proxy, open the page with `?bus=ws://<ovos-host>:8181` so it connects to OVOS directly.
+
 To try the web build against a local OVOS without the sidecar:
 
 ```bash
-flutter build web --release
+flutter build web --release --pwa-strategy=none
 python3 tool/serve_web.py          # http://127.0.0.1:8099/?bus=ws://127.0.0.1:8181 and /faces.html?bus=…
 ```
 

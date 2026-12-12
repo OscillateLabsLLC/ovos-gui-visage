@@ -15,7 +15,7 @@ WORKDIR /src
 COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get
 COPY . .
-RUN flutter build web --release
+RUN flutter build web --release --pwa-strategy=none
 
 FROM nginx:1.27-alpine
 ENV VISAGE_PORT=8080
