@@ -41,11 +41,14 @@ String formatTime(num ms) {
   return h > 0 ? '$h:${_pad2(m)}:${_pad2(s)}' : '$m:${_pad2(s)}';
 }
 
-/// Position in ms: seconds unless reading it as seconds would put it past the end of a finite track.
-double positionMs(Object? position, double totalMs) {
+/// Position in ms. With neither a duration nor a length to check against, it is ms, as OCP sends it (#52).
+/// Otherwise it is seconds unless that would put it past the end of the track, or past a live stream's buffer.
+double positionMs(Object? position, double declaredMs, double lengthMs) {
   final value = number(position);
   if (!(value > 0)) return 0;
-  return totalMs > 0 && value * 1000 > totalMs * _overshoot ? value : value * 1000;
+  final boundMs = declaredMs > 0 ? declaredMs : lengthMs;
+  if (!(boundMs > 0)) return value;
+  return value * 1000 > boundMs * _overshoot ? value : value * 1000;
 }
 
 class Track {
@@ -107,7 +110,7 @@ bool _lengthHolds(Track? previous, double lengthMs, double position) {
 Track trackModel(Json data, [Track? previous]) {
   final declared = math.max(0.0, number(data['duration']));
   final lengthMs = math.max(0.0, number(data['length']));
-  final position = positionMs(data['position'], declared);
+  final position = positionMs(data['position'], declared, lengthMs);
   final id = [text(data['uri']), text(data['title']), declared].join('|');
   final last = previous?.id == id ? previous : null;
   final live = declared == 0 ? !_lengthHolds(last, lengthMs, position) : _lengthTracksPosition(last, lengthMs, position);
