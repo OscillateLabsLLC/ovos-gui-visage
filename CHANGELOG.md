@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.7.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.6.0...v2.7.0) (2026-12-12)
+
+
+### Features
+
+* answer visage.face and visage.window get/set on .response, the usual OVOS way ([f09a776](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/f09a7766ad77f3adc07e3595386ff1b2a66861d8))
+* answer visage.face and visage.window get/set on .response, the usual OVOS way ([ee3e4ea](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/ee3e4eada51d4fe58a7a000cf658d854f9e2aba9))
+* **web:** read the config from the page's query parameters ([e36d42f](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/e36d42f332e8f089573c5c5b58ae46af198764a4))
+* **web:** read the config from the page's query parameters, stacks on [#53](https://github.com/OscillateLabsLLC/ovos-gui-visage/issues/53) ([58745be](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/58745be0aef154d9289760255f8dca69c5b0dc40))
+
 ## [2.6.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.5.0...v2.6.0) (2026-12-12)
 
 
