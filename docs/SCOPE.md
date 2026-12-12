@@ -244,9 +244,11 @@ apply:
 | Volume up, down and mute keys, where the desktop passes them on | volume up, down, mute toggle | the same | the same | the same |
 | Chevrons in the bottom corners | | | | next or previous page |
 | Click or tap the left or right third of a page with inner pages, off its controls | previous or next inner page | the same | | the same |
+| Click or tap the face: the full face, the attention badge over a page, or the SYSTEM_face page | asks OVOS to listen (`mycroft.mic.listen`) | the same | | the same |
 | Long press | try-on mode | try-on mode | | try-on mode |
 | Right-click, two-finger tap, Menu key | opens the menu | opens the menu | expands, then opens the menu | opens the menu |
 | Keyboard button on the homescreen | opens the command box | | | opens the command box |
+| Mic button on the homescreen, bottom left | asks OVOS to listen (`mycroft.mic.listen`) | the same | | the same |
 | Escape | closes the menu or command box | the same | | the same, else leaves kiosk |
 | Click or tap the notification count on the homescreen | opens the stored notification list | the same | | the same |
 | In the notification list: arrow keys, Enter or Space, Escape | move between its buttons, press one, close the list (before Escape does anything else) | the same | | the same |
@@ -255,6 +257,21 @@ A page with inner pages (a long `SYSTEM_text` split to fit, `lib/pages/inner_pag
 first: a swipe, an arrow key or a chevron steps its inner pages while it can step that way, then the skill's pages.
 Those steps stop at either end, and the text's own turning waits three page times (at least 20 s) after one. The tap
 zones exist only on such a page; a page's own controls win the tap, since the shell's detector sits behind them.
+
+Tap-to-talk (#51, 2026-12-12): a tap on the face sends `mycroft.mic.listen` with no data on the core bus
+(`lib/tap_to_talk.dart`), and ovos-dinkum-listener opens the microphone without a wake word. It is the push-to-talk
+button that a phone or a tablet does not have. The face takes the tap only where it shows: the full face over the
+homescreen or a blank screen, the attention badge over a content page, or the SYSTEM_face page. Only the face's own
+round takes it (the badge's disc, or a circle as tall as the full face). The scrim, the page around the badge and the
+homescreen's corner controls keep their taps. Nothing listens while the face is hidden over a page or while the stored
+notification list is open under the full face. A collapsed peek badge still expands. It is on by default; `"tapToTalk":
+false`, `VISAGE_TAP_TO_TALK=0` or `?tapToTalk=0` in the web build's address turns it off.
+
+The resting homescreen shows no face until OVOS attends, so it has a mic button in the bottom left corner, the
+keyboard button's twin in size and colour (`lib/widgets/talk_button.dart`). A tap sends the same `mycroft.mic.listen`.
+It shows wherever the keyboard button could (the homescreen, or the SYSTEM_face page), and also in float and desktop
+mode, which have no keyboard button. A content page has no mic button, because its attention badge takes the tap.
+The command box hides it while open. Turning tap-to-talk off removes it.
 
 A press anywhere on a page also sends `system.gui.user.interaction`, as the Qt delegate did. The menu is the one
 `lib/window/status_menu.dart` builds for the macOS menu bar item and the Linux tray, drawn a third time in Visage's

@@ -56,6 +56,27 @@ void main() {
     expect(AppConfig.from({'captions': true}, const {'VISAGE_CAPTIONS': 'off'}).captions, isFalse);
   });
 
+  test('tap-to-talk is on by default, off from the file or the environment, and the environment wins', () {
+    expect(AppConfig.from(null, const {}).tapToTalk, isTrue);
+    expect(const AppConfig().tapToTalk, isTrue);
+    expect(AppConfig.from({'tapToTalk': false}, const {}).tapToTalk, isFalse);
+    expect(AppConfig.from(null, const {'VISAGE_TAP_TO_TALK': '0'}).tapToTalk, isFalse);
+    expect(AppConfig.from({'tapToTalk': false}, const {'VISAGE_TAP_TO_TALK': 'on'}).tapToTalk, isTrue);
+  });
+
+  test('a tapToTalk value that is not a flag is reported and keeps it on', () async {
+    late AppConfig config;
+    final faults = await collectFaults(() async => config = AppConfig.from({'tapToTalk': 'maybe'}, const {}));
+    expect(config.tapToTalk, isTrue);
+    expect(faults.single.context.toString(), contains('tapToTalk is not a flag'));
+  });
+
+  test('the web page address names the language and can turn tap-to-talk off', () {
+    final config = appConfigFromQuery(const {'lang': 'da-DK', 'tapToTalk': '0'});
+    expect([config.lang, config.tapToTalk], ['da-DK', isFalse]);
+    expect(appConfigFromQuery(const {}).tapToTalk, isTrue);
+  });
+
   test('a captions value that is not a flag is reported and keeps captions off', () async {
     late AppConfig config;
     final faults = await collectFaults(() async => config = AppConfig.from({'captions': 'loud'}, const {}));

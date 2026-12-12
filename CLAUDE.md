@@ -75,7 +75,8 @@ The isolated GUI-1 stack (upstream clones, bus 28181, adapter 28182) is describe
   `PageContext.trigger` (`lib/protocol/gui_events.dart`) and never read raw pointers or keys. The shell owns the
   gestures: `WindowSurface` (drag-to-move, right-click / two-finger tap / Menu key for the in-window menu, arrow keys),
   `PagePager` (a clearly horizontal swipe on a multi-page skill, kiosk chevrons, `system.gui.user.interaction`),
-  try-on's long-press and the peek badge's tap. A new gesture gets a row in SCOPE's table first. Every outgoing
+  try-on's long-press, the peek badge's tap and the face's tap-to-talk (`AttentionOverlay`, `lib/tap_to_talk.dart`,
+  `mycroft.mic.listen`). A new gesture gets a row in SCOPE's table first. Every outgoing
   message has a fixture in `test/fixtures/outgoing/`, recorded from the live bus or labelled as written from source.
 - Volume: `lib/volume.dart` (pure model: level, mute, show and fade) and `lib/volume_controls.dart` speak only the generic
   `mycroft.volume.*` messages the PHAL volume plugins handle; Visage never touches an audio device. Do not send

@@ -21,6 +21,7 @@ class AppConfig {
     this.gui1Url,
     this.frameLog = false,
     this.motion = MotionSetting.full,
+    this.tapToTalk = true,
   });
 
   /// [json] is the whole file (or null); [env] wins over it. `face` is a preset name, `eyes+mouth` tokens or an
@@ -28,7 +29,7 @@ class AppConfig {
   /// `lang` (`VISAGE_LANG`) a language tag. `protocol` (`VISAGE_PROTOCOL`) is `auto`, `gui1` or `legacy`; `gui1Url`
   /// (`VISAGE_GUI1_URL`) moves the GUI-1 endpoint off the bus host's port 18182. `VISAGE_FRAME_LOG`, a flag in the
   /// environment only, turns on the frame-timing log (frame_log.dart). `motion` (`VISAGE_MOTION`) is `full` or `cut`
-  /// (motion_setting.dart).
+  /// (motion_setting.dart). `tapToTalk` (`VISAGE_TAP_TO_TALK`) is a flag, on by default.
   factory AppConfig.from(Map<String, dynamic>? json, Map<String, String> env) => AppConfig(
     window: WindowConfig.from(json?['window'] as Map<String, dynamic>?, env),
     face: FaceSpec.parse(env['VISAGE_FACE'] ?? json?['face']),
@@ -38,6 +39,7 @@ class AppConfig {
     gui1Url: _wsUrl('gui1Url', env['VISAGE_GUI1_URL'] ?? json?['gui1Url']),
     frameLog: _flag('frameLog', env['VISAGE_FRAME_LOG']) ?? false,
     motion: _motion(env['VISAGE_MOTION'] ?? json?['motion']),
+    tapToTalk: _flag('tapToTalk', env['VISAGE_TAP_TO_TALK'] ?? json?['tapToTalk']) ?? true,
   );
 
   final WindowConfig window;
@@ -59,7 +61,15 @@ class AppConfig {
 
   /// `cut` makes every move a cut, for slow hardware.
   final MotionSetting motion;
+
+  /// A tap on the face, the attention badge or the homescreen's mic button asks OVOS to listen (tap_to_talk.dart).
+  final bool tapToTalk;
 }
+
+/// The web build has no config file or environment; the page address may name the language and turn tap-to-talk off
+/// (`?lang=da-DK&tapToTalk=0`), as it names the bus (protocol/endpoints_web.dart).
+AppConfig appConfigFromQuery(Map<String, String> query) =>
+    AppConfig.from(null, {'VISAGE_LANG': ?query['lang'], 'VISAGE_TAP_TO_TALK': ?query['tapToTalk']});
 
 MotionSetting _motion(Object? value) {
   try {
