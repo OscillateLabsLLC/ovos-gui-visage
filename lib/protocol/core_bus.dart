@@ -45,6 +45,9 @@ class CoreBus {
 
   bool emit(String type, [Json? data]) => emitWithContext(type, data ?? {}, const {});
 
+  /// Answers [message] on `<type>.response` with [data], back to its asker (answerContext), the usual OVOS way.
+  bool respond(Json message, Json data) => emitWithContext('${message['type']}.response', data, answerContext(message));
+
   /// [context] goes beside this app's `source`, as a forwarding service adds its own keys (gui_link.dart).
   bool emitWithContext(String type, Json data, Json context) {
     final channel = _channel;

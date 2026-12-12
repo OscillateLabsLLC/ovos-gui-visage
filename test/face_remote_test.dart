@@ -8,6 +8,7 @@ import 'package:ovos_gui_visage/face/styles/line_mouths.dart';
 import 'package:ovos_gui_visage/face/styles/shape_eyes.dart';
 
 import 'faults.dart';
+import 'recorded_answers.dart';
 import 'recording_bus.dart';
 
 void main() {
@@ -133,5 +134,9 @@ void main() {
     });
     expect([for (final f in faults) f.exception.runtimeType], [StateError, StateError]);
     expect('${faults.last.exception}', contains('no'));
+  });
+
+  test('the answers match the ones recorded from a live bus', () {
+    expectRecordedAnswers(bus, recordedAnswers('face_answers'));
   });
 }

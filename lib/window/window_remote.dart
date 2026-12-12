@@ -167,7 +167,7 @@ class WindowRemote extends ChangeNotifier {
   void announce() => bus.emit(windowStateMessage, state());
 
   /// The state back to whoever sent [message], on `<type>.response`.
-  void answer(Json message) => bus.emitWithContext('${message['type']}.response', state(), answerContext(message));
+  void answer(Json message) => bus.respond(message, state());
 
   Json state() => {
     'mode': _config.mode.name,

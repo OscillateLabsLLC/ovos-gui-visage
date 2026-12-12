@@ -4,6 +4,7 @@ import 'package:ovos_gui_visage/window/window_config.dart';
 import 'package:ovos_gui_visage/window/window_remote.dart';
 
 import 'faults.dart';
+import 'recorded_answers.dart';
 import 'manual_timers.dart';
 import 'recording_bus.dart';
 
@@ -238,5 +239,10 @@ void main() {
       expect(moves, isEmpty);
       expect(bus.data(0)!['mode'], 'float');
     });
+  });
+
+  test('the answers match the ones recorded from a live bus', () {
+    remote = make(const WindowConfig());
+    expectRecordedAnswers(bus, recordedAnswers('window_answers'));
   });
 }

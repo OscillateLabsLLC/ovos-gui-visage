@@ -83,7 +83,7 @@ class FaceRemote {
   void announce() => bus.emit(faceStateMessage, state());
 
   /// The state back to whoever sent [message], on `<type>.response`.
-  void answer(Json message) => bus.emitWithContext('${message['type']}.response', state(), answerContext(message));
+  void answer(Json message) => bus.respond(message, state());
 
   Json state() => {
     ..._spec.toJson(),
