@@ -1,7 +1,7 @@
 name: ovos_gui_visage
 description: "Flutter GUI client for OpenVoiceOS in the style of the 2018 Mycroft Mark II Kickstarter concept"
 publish_to: 'none'
-version: 2.5.0+10
+version: 2.6.0+11
 
 environment:
   sdk: ^3.13.3
