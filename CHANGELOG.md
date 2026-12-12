@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.8.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.7.0...v2.8.0) (2026-12-12)
+
+
+### Features
+
+* face expressions over the bus (blink, surprised, sleepy) ([364536c](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/364536c4f177271ec8cd6851f5935f0135df1212))
+* leave sleepy for a follow-up with a lid drawn from the top ([0866198](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/0866198c33ee918d854f944ac454ba62dca5dac0))
+* sleepy lowers the upper lid from the top ([9dc571d](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/9dc571d45c473a8bb919b51bd60c707226d8d7c5))
+* sleepy lowers the upper lid from the top, stacks on [#54](https://github.com/OscillateLabsLLC/ovos-gui-visage/issues/54) ([2a729b3](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/2a729b36579ba32a3d51cf99543ef1fad5519fdc))
+
+
+### Bug Fixes
+
+* the newest request on a face flag replaces the one before ([7c20e9b](https://github.com/OscillateLabsLLC/ovos-gui-visage/commit/7c20e9bccf8e6fd10d967e034f72e8141d024e7a))
+
 ## [2.7.0](https://github.com/OscillateLabsLLC/ovos-gui-visage/compare/v2.6.0...v2.7.0) (2026-12-12)
 
 
