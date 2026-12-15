@@ -2,7 +2,7 @@
 
 A face is a composition: a backdrop places two eye slots and a mouth slot, an eye style draws in
 the eye slots, a mouth style draws in the mouth slot, and a palette supplies the colours. Nine eye
-styles, eight mouth styles, two backdrops, two mouth sizes and six colourways ship; any eye goes
+styles, nine mouth styles, three backdrops, two mouth sizes and six colourways ship; any eye goes
 with any mouth. The painters live in `lib/face/styles/`, the names in `lib/face/styles.dart`, the
 colourways in `lib/face/face_palette.dart`, and `lib/face/face_spec.dart` turns a config value
 into a theme.
@@ -10,7 +10,7 @@ into a theme.
 `docs/face-palettes.html` is the picker. It leads with the presets as cards; "Customise this face"
 (closed by default, `#customise` opens it) holds the eye, mouth, size and colour choices with a
 preview of each attention state and the compact badge, and "Show every combination" (`#all`)
-draws all seventy-two pairings. It names every style in plain words, so a new style needs a name
+draws all eighty-one pairings. It names every style in plain words, so a new style needs a name
 there too. Opened from the menu bar (Face picker…), served by the sidecar at `/faces.html`, or
 opened with `#bus=ws://host:8181/core`, it sends `visage.face.set` on every choice, shows "Saved"
 once `visage.face.state` answers, and follows `visage.face.state`, so it stays in step with the
@@ -28,7 +28,10 @@ only draw.
   (centre, width, height), for the full face and for the compact badge. `none` is the bare screen:
   eyes 130 either side of centre at y 190, radius 71, the mouth box centred at y 480; the badge uses
   the same layout inside a disc of radius 363. `mark1` is the Mark 1 faceplate: it paints the glass
-  and takes its slots from the ring wells and the matrix window, stacked in the badge.
+  and takes its slots from the ring wells and the matrix window, stacked in the badge. `emkay` is
+  the bare screen with the parts where the Emkay app icon has them (`lib/face/emkay_backdrop.dart`,
+  1.25 frame px per unit of the icon's 512 box, around (240, 310)); its badge is the icon's rounded
+  square (`FaceGeometry.badgeCorner`) instead of a disc.
 - An `EyeStyle` paints into the eye slots and a `MouthStyle` into the mouth slot. A style never
   knows which backdrop it sits on.
 - `ComposedTheme(backdrop, eyeStyle, mouthStyle, mouthScale, palette)` is the `FaceTheme` the
@@ -60,6 +63,7 @@ Mark 1 face without the faceplate.
 | name | speaking | at rest | listening | thinking |
 |---|---|---|---|---|
 | **outline** (visage) | hollow round-capped viseme outline, tweened | the closed smile | seven breathing accent bars | the smile, still |
+| **smile** (Emkay) | the outline with the corners lifted further and a heavier stroke | the deeper smile of the Emkay icon | as outline | the smile, still |
 | **solid** | the same viseme outline, filled | a short filled smile | a dot that breathes | a short line tilted a few degrees |
 | **matrix** (Mark 1) | the firmware viseme bitmaps on 32 × 8 LEDs | dark grid | the firmware waveform loop | the dot bouncing end to end |
 | **waveform** | one stroke on a shallow smile whose amplitude and span follow the viseme; the smile flattens as the viseme opens | the smile line, still | a low accent ripple travelling along the line | three dots pulsing in turn |
@@ -68,7 +72,7 @@ Mark 1 face without the faceplate.
 | **orb** | a ring that swells with the viseme and throws concentric rings | a dim ring | a breathing accent ring | a rotating arc |
 | **none** | no mouth; the eyes pulse in brightness with the viseme | nothing | the eyes alone | the eyes alone |
 
-`outline` and `solid` draw the tweened `frame.lips`; `matrix` draws by `frame.viseme`;
+`outline`, `smile` and `solid` draw the tweened `frame.lips`; `matrix` draws by `frame.viseme`;
 `waveform` and `bars` map the viseme's opening, width and corner lift onto their own shapes using
 the table in `visemes.dart`. The waveform rests on a shallow smile rather than a flat line because
 a flat line under `visor` read as a second visor.
@@ -77,7 +81,7 @@ a flat line under `visor` read as a second visor.
 
 `mouthSize` is a layout parameter, not a style: `large` scales the mouth slot by 1.4, so every
 mouth has a big version and stroke weights grow with it. Each backdrop caps the scale: the bare
-screen allows it everywhere, the Mark 1 plate allows none, since the matrix window is the size it
+screen and `emkay` allow it everywhere, the Mark 1 plate allows none, since the matrix window is the size it
 is. Large `outline` is the visage mouth at 250 px wide instead of 178, the version that reads from
 across a room.
 
@@ -96,9 +100,10 @@ across a room.
 | `led` | pixel + matrix | an all-LED face |
 | `orbit` | mono + orb | one lens, one ring |
 | `buddy` | dot + bars | dots over an equaliser |
+| `emkay` | lens + smile on `emkay` | the Emkay app icon, alive; a rounded-square badge |
 
 A preset sets eyes, mouth, backdrop and colourway. Choosing one keeps only the mouth size. Every
-other pairing is valid, just less distinct; the picker grid shows all seventy-two.
+other pairing is valid, just less distinct; the picker grid shows all eighty-one.
 
 ## Colour
 

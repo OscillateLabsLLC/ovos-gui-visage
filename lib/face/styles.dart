@@ -2,6 +2,7 @@
 library;
 
 import 'composed_theme.dart';
+import 'emkay_backdrop.dart';
 import 'face_theme.dart';
 import 'mark1_theme.dart';
 import 'styles/aperture_eyes.dart';
@@ -33,10 +34,11 @@ const mouthStyles = <String, MouthStyle>{
   'bars': BarsMouth(),
   'grille': GrilleMouth(),
   'orb': OrbMouth(),
+  'smile': SmileMouth(),
   'none': NoMouth(),
 };
 
-const backdrops = <String, FaceBackdrop>{'none': PlainBackdrop(), 'mark1': PlateBackdrop()};
+const backdrops = <String, FaceBackdrop>{'none': PlainBackdrop(), 'mark1': PlateBackdrop(), 'emkay': EmkayBackdrop()};
 
 /// Mouth size names and the slot scale each means.
 const mouthSizes = <String, double>{'regular': 1, 'large': 1.4};
@@ -63,4 +65,5 @@ const facePresets = <String, FacePreset>{
   'led': FacePreset('pixel', 'matrix'),
   'orbit': FacePreset('mono', 'orb'),
   'buddy': FacePreset('dot', 'bars'),
+  'emkay': FacePreset('lens', 'smile', backdrop: 'emkay'),
 };

@@ -1,4 +1,4 @@
-/// The compact face on its dark disc (SPEC 5.3): the attention badge over content pages, and the whole window of a
+/// The compact face on its dark disc, or rounded square (SPEC 5.3): the attention badge over content pages, and the whole window of a
 /// collapsed peek widget.
 library;
 
@@ -22,7 +22,7 @@ class BadgeFace extends StatelessWidget {
     return Stack(
       alignment: Alignment.topLeft,
       children: [
-        if (compact) Positioned.fill(child: CustomPaint(painter: _DiscPainter(geometry.centre, geometry.badgeRadius))),
+        if (compact) Positioned.fill(child: CustomPaint(painter: _DiscPainter(geometry.badge))),
         Face(controller: controller, compact: compact),
       ],
     );
@@ -61,15 +61,15 @@ class FaceBadge extends StatelessWidget {
   }
 }
 
+/// The disc, or the rounded square of a face with a badge corner.
 class _DiscPainter extends CustomPainter {
-  _DiscPainter(this.centre, this.radius);
+  _DiscPainter(this.shape);
 
-  final Offset centre;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawCircle(centre, radius, Paint()..color = badgeDisc);
+  final RRect shape;
 
   @override
-  bool shouldRepaint(_DiscPainter old) => old.centre != centre || old.radius != radius;
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(shape, Paint()..color = badgeDisc);
+
+  @override
+  bool shouldRepaint(_DiscPainter old) => old.shape != shape;
 }

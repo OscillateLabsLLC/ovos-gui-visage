@@ -206,7 +206,7 @@ def hash_all(t):
     t.load("all")
     expect(not t.chrome.js("document.getElementById('all').hidden"), "every combination is hidden")
     expect(t.chrome.js("document.getElementById('showAll').getAttribute('aria-expanded')") == "true", "aria-expanded is not true")
-    expect(t.chrome.js("document.querySelectorAll('#grid .cell').length") == 72, "the grid does not have 72 cells")
+    expect(t.chrome.js("document.querySelectorAll('#grid .cell').length") == 81, "the grid does not have 81 cells")
     expect(not t.chrome.js("document.getElementById('customise').open"), "Customise is open too")
 
 

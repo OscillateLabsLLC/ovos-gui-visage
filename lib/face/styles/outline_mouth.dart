@@ -54,6 +54,38 @@ class OutlineMouth implements MouthStyle {
   }
 }
 
+/// The outline with its corners lifted further and a heavier stroke: the deeper smile of the Emkay app icon. The lift
+/// grows with the distance from the centre, so an open viseme keeps its shape and still turns up at the corners.
+class SmileMouth implements MouthStyle {
+  const SmileMouth();
+
+  /// Extra corner lift at the rest smile's half width (56), in viseme box units: the icon's smile is 25 deep on 70.
+  static const _lift = 13.0;
+  static const _restHalfWidth = 56.0;
+
+  /// A little under the icon's mouth stroke (30 on a 140 smile would be 24 here), so open visemes keep their opening.
+  static const _stroke = 21.0;
+
+  @override
+  void paint(Canvas canvas, MouthSlot slot, FaceFrame frame) {
+    canvas.save();
+    _enterSlot(canvas, slot);
+    if (frame.mode == FaceMode.listening) {
+      paintListenBars(canvas, frame.elapsed, frame.palette.accent);
+    } else {
+      final lips = [for (final p in frame.lips) Offset(p.dx, p.dy - _lift * math.pow((p.dx - mouthCx) / _restHalfWidth, 2))];
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..color = frame.palette.mouth;
+      canvas.drawPath(toPath(lips), paint);
+    }
+    canvas.restore();
+  }
+}
+
 /// The same outline filled; listening is a breathing dot and thinking a short tilted line.
 class SolidMouth implements MouthStyle {
   const SolidMouth();
