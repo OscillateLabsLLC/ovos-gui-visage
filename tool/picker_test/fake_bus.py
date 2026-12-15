@@ -23,6 +23,7 @@ PRESETS = {
     "led": ("pixel", "matrix", "none", "visage"),
     "orbit": ("mono", "orb", "none", "visage"),
     "buddy": ("dot", "bars", "none", "visage"),
+    "emkay": ("lens", "smile", "emkay", "visage"),
 }
 # The fake device starts on a face that is not the page's own default, so a checked "hybrid" card proves the page
 # took the state from the bus.

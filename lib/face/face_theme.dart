@@ -17,13 +17,21 @@ const frameWidth = 480.0;
 const frameHeight = 800.0;
 
 /// Where the face sits on the frame: the rows its drawing covers and the badge disc radius around the box centre
-/// (the compact attention badge scales the whole box into a disc at the bottom of the screen).
+/// (the compact attention badge scales the whole box into a disc at the bottom of the screen). With [badgeCorner] the
+/// badge is a rounded square of half-side [badgeRadius] with that corner radius instead of a disc.
 class FaceGeometry {
-  const FaceGeometry({required this.top, required this.height, required this.badgeRadius});
+  const FaceGeometry({required this.top, required this.height, required this.badgeRadius, this.badgeCorner});
 
   final double top;
   final double height;
   final double badgeRadius;
+  final double? badgeCorner;
+
+  /// The badge's outline in frame coordinates: the disc, or the rounded square.
+  RRect get badge {
+    final box = Rect.fromCircle(center: centre, radius: badgeRadius);
+    return RRect.fromRectAndRadius(box, Radius.circular(badgeCorner ?? badgeRadius));
+  }
 
   Offset get centre => Offset(frameWidth / 2, top + height / 2);
 }

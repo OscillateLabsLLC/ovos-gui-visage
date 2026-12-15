@@ -94,7 +94,7 @@
   }
   .everything { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .grid-scroll { overflow-x: auto; padding: 6px 4px 10px; }
-  .grid { display: grid; grid-template-columns: auto repeat(8, 104px); gap: 10px; align-items: center; width: max-content; }
+  .grid { display: grid; grid-template-columns: auto repeat(9, 104px); gap: 10px; align-items: center; width: max-content; }
   .grid .head { color: var(--muted); font-size: 14px; text-align: center; }
   .grid .side { color: var(--muted); font-size: 14px; text-align: right; padding-right: 4px; }
   .cell { position: relative; background: #000; border: 2px solid #3a3e47; border-radius: 14px; padding: 4px; cursor: pointer; }
@@ -265,6 +265,15 @@
     full: { eyes: [{ x: 110, y: 190, r: 71 }, { x: 370, y: 190, r: 71 }], mouth: { cx: 240, cy: 480, w: 318, h: 159 }, disc: null },
     compact: { eyes: [{ x: 182, y: 254, r: 30 }, { x: 298, y: 254, r: 30 }], mouth: { cx: 240, cy: 338, w: 190, h: 60 }, disc: { x: 240, y: 300, r: 125 } },
   };
+  // The emkay backdrop (lib/face/emkay_backdrop.dart): the parts where the Emkay app icon has them, 1.25 frame px per
+  // icon unit around (240, 310); the badge is the same face scaled into the icon's rounded square.
+  const emkayAt = (k, cy, corner) => ({
+    eyes: [{ x: 240 - 112.5 * k, y: cy - 57.5 * k, r: 87.19 * k }, { x: 240 + 112.5 * k, y: cy - 57.5 * k, r: 87.19 * k }],
+    mouth: { cx: 240, cy: cy + 151.25 * k, w: 312.5 * k, h: 156.25 * k },
+    disc: corner ? { x: 240, y: cy, r: 320 * k, corner: 120 * k } : null,
+  });
+  const backdropLayouts = { emkay: { full: emkayAt(1, 310, false), compact: emkayAt(125 / 320, 300, true) } };
+  const layoutOf = (backdrop, compact) => (backdropLayouts[backdrop] || layouts)[compact ? 'compact' : 'full'];
 
   const rr = (ctx, x, y, w, h, r) => {
     const k = Math.min(r, w / 2, h / 2);
@@ -496,6 +505,18 @@
         ctx.restore();
       },
     },
+    smile: {
+      note: 'The Emkay icon smile. The same outline with the corners lifted further and a heavier stroke; listening is the same accent bars.',
+      draw(ctx, m, f) {
+        ctx.save();
+        const s = mouthTransform(ctx, m);
+        if (f.mode === 'listening') { outlineBars(ctx, m, f.t, s); ctx.restore(); return; }
+        ctx.lineWidth = 21; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = colours.mouth;
+        tracePath(ctx, f.lips.map(([x, y]) => [x, y - 13 * ((x - CX) / 56) ** 2]));
+        ctx.stroke();
+        ctx.restore();
+      },
+    },
     solid: {
       note: 'The same viseme outline, filled. Listening is a dot that breathes; thinking is a short line tilted a few degrees.',
       draw(ctx, m, f) {
@@ -672,15 +693,17 @@
     return { cx: L.mouth.cx, cy: L.mouth.cy, w: L.mouth.w * k, h: L.mouth.h * k };
   };
 
-  const paintFace = (canvas, eyes, mouth, f, compact, size) => {
+  const paintFace = (canvas, eyes, mouth, f, compact, size, backdrop) => {
     const ctx = canvas.getContext('2d');
-    const L = compact ? layouts.compact : layouts.full;
+    const L = layoutOf(backdrop, compact);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.scale(canvas.width / 480, canvas.height / 600);
     if (L.disc) {
       ctx.strokeStyle = '#2a2d34'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(L.disc.x, L.disc.y, L.disc.r, 0, TAU); ctx.stroke();
+      if (L.disc.corner) rr(ctx, L.disc.x - L.disc.r, L.disc.y - L.disc.r, 2 * L.disc.r, 2 * L.disc.r, L.disc.corner);
+      else { ctx.beginPath(); ctx.arc(L.disc.x, L.disc.y, L.disc.r, 0, TAU); }
+      ctx.stroke();
     }
     ctx.globalAlpha = mouth === 'none' && f.mode === 'speaking' ? 0.6 + 0.4 * opening(f) : 1;
     eyeStyles[eyes].draw(ctx, L, f);
@@ -691,7 +714,7 @@
   // Plain names for every part; the keys must match lib/face/styles.dart and the colour names above.
   const NAMES = {
     eyes: { lens: 'Round', ring: 'LED ring', block: 'Square', visor: 'Light bar', aperture: 'Camera', mono: 'One lens', oval: 'Oval', pixel: 'LED grid', dot: 'Dots' },
-    mouth: { outline: 'Outline', solid: 'Filled', matrix: 'LED strip', waveform: 'Wave', bars: 'Bars', grille: 'Slats', orb: 'Ring', none: 'No mouth' },
+    mouth: { outline: 'Outline', smile: 'Smile', solid: 'Filled', matrix: 'LED strip', waveform: 'Wave', bars: 'Bars', grille: 'Slats', orb: 'Ring', none: 'No mouth' },
     size: { regular: 'Regular', large: 'Large' },
     colours: { visage: 'White', ember: 'Amber', mint: 'Mint', rose: 'Rose', ice: 'Ice', mark1: 'Grey' },
   };
@@ -712,9 +735,10 @@
     { name: 'led', title: 'LED', eyes: 'pixel', mouth: 'matrix', blurb: 'Every part made of lights.' },
     { name: 'orbit', title: 'Orbit', eyes: 'mono', mouth: 'orb', blurb: 'One big lens, one ring.' },
     { name: 'buddy', title: 'Buddy', eyes: 'dot', mouth: 'bars', blurb: 'Small dots over bouncing bars.' },
+    { name: 'emkay', title: 'Emkay', eyes: 'lens', mouth: 'smile', backdrop: 'emkay', blurb: 'The Emkay app icon, alive.' },
   ];
   const VIEWS = { rest: 'Resting', listening: 'Listening', thinking: 'Thinking', speaking: 'Talking', badge: 'Small badge' };
-  const BACKDROPS = ['none', 'mark1'];
+  const BACKDROPS = ['none', 'mark1', 'emkay'];
   const SAVED_FOR_MS = 2000, ANSWER_WITHIN_MS = 4000, RETRY_MS = 3000;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -744,7 +768,7 @@
   const modeOf = (v) => (v === 'badge' ? 'speaking' : v);
   const paint = (canvas, f, frame, compact = false) => {
     usePalette(paletteOf(f.colours));
-    paintFace(canvas, f.eyes, f.mouth, frame, compact, f.size);
+    paintFace(canvas, f.eyes, f.mouth, frame, compact, f.size, f.backdrop);
   };
 
   // A radio group: arrows and Home/End move focus, Space or Enter (or a tap) chooses; one tab stop.

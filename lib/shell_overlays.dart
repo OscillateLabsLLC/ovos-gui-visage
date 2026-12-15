@@ -112,8 +112,9 @@ class AttentionOverlay extends StatelessWidget {
   }
 }
 
-/// The face's own round in frame coordinates, moved and scaled with it: the badge's disc when compact, else the face's
-/// height, so a full face leaves the homescreen's corner controls (the notification count, the keyboard) to the page.
+/// The face's own round in frame coordinates, moved and scaled with it: the badge's disc (or rounded square) when
+/// compact, else the face's height, so a full face leaves the homescreen's corner controls (the notification count,
+/// the keyboard) to the page.
 class _TalkTarget extends StatelessWidget {
   const _TalkTarget({required this.geometry, required this.compact, required this.onTap});
 
@@ -124,14 +125,14 @@ class _TalkTarget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = compact ? geometry.badgeRadius : geometry.height / 2;
+    final target = GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: const SizedBox.expand());
+    final corner = compact ? geometry.badgeCorner : null;
     return Positioned.fromRect(
       rect: Rect.fromCircle(center: geometry.centre, radius: radius),
       child: Semantics(
         button: true,
         label: talkLabel,
-        child: ClipOval(
-          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: const SizedBox.expand()),
-        ),
+        child: corner == null ? ClipOval(child: target) : ClipRRect(borderRadius: BorderRadius.circular(corner), child: target),
       ),
     );
   }
